@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cut an approved opening clip into what the app plays (spec 2026-10-25-mo-cua-video-design.md §6).
 #
-#   scripts/make-opening-video.sh <source.mp4> [default|halloween]
+#   scripts/make-opening-video.sh <source.mp4> [default|halloween|noel]
 #
 # One-off asset generator, needs ffmpeg and cwebp on the dev machine (not repo dependencies).
 # Source clips are not committed; their prompts, start images and model are recorded in the ops
@@ -9,7 +9,7 @@
 # with its first and last frames. Which clip plays on which day: OpeningClip.java.
 set -euo pipefail
 
-src=${1:?usage: make-opening-video.sh <source.mp4> [default|halloween]}
+src=${1:?usage: make-opening-video.sh <source.mp4> [default|halloween|noel]}
 clip=${2:-default}
 case "$clip" in
   default)
@@ -30,8 +30,17 @@ case "$clip" in
 [0:v]trim=start=1.4:end=4.3,setpts=(PTS-STARTPTS)/1.3[b];\
 [0:v]trim=start=4.3,setpts=(PTS-STARTPTS)/1.6[c]"
     ;;
+  noel)
+    # Grok Imagine (in Grok chat), 720 x 1280, 24 fps, 6.04 s, approved by huynh on 01/11/2026 for
+    # 1.46.0. The bell and its sparkles 1.5x, the doors opening and the walk in 1.45x, the turn and
+    # the wave with the bell 1.4x: 4.20 s.
+    name=opening_noel
+    cut="[0:v]trim=start=0:end=1.0,setpts=(PTS-STARTPTS)/1.5[a];\
+[0:v]trim=start=1.0:end=3.8,setpts=(PTS-STARTPTS)/1.45[b];\
+[0:v]trim=start=3.8,setpts=(PTS-STARTPTS)/1.4[c]"
+    ;;
   *)
-    echo "unknown clip: $clip (default, halloween)" >&2
+    echo "unknown clip: $clip (default, halloween, noel)" >&2
     exit 2
     ;;
 esac
