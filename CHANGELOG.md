@@ -2,6 +2,15 @@
 
 Theo [Semantic Versioning](https://semver.org/). Mỗi milestone Phase 1 = một minor; polish/sửa lỗi = patch.
 
+## [1.46.0] (2026-11-01): Clip mở app mùa Noel
+### Added
+- **Clip Noel, phát từ 1/11 tới hết 31/12** (Gú muốn có không khí Noel ngay sau Halloween): panda hoá ông già Noel (mũ Noel đội trên bộ tóc giả, áo đỏ viền trắng, thắt lưng đen, không râu để lộ mặt), rung chuông vàng cho lấp lánh và bông tuyết bay ra, hai cánh cửa tự mở trên bản lề vào thư viện có cây thông đèn sao, quà, dây kim tuyến, tuyết rơi ngoài cửa sổ; quay lại vẫy chuông, tay ôm hộp quà. Làm bằng Grok Imagine hai bước như clip Halloween, đạt ngay lượt đầu; cắt về 4,20 s (1,5 · 1,45 · 1,4 lần), 2,08 MB.
+- `OpeningClip.NOEL` cho tháng 11 và tháng 12; JUnit kiểm 23/10 (mặc định), 24/10 và 31/10 (Halloween), 1/11, 30/11, 1/12, 24/12, 31/12 (Noel), 1/1 (mặc định).
+### Notes
+- Ban đầu định phát từ 1/12 và để ghi chú cho Pé chỉ hé một bất ngờ; huynh đổi ý ngày 1/11 nên Noel phát ngay và ghi chú nói thẳng.
+- APK 10 891 869 B, hơn 1.45.0 khoảng 2,35 MB. Clip Halloween giữ lại (sẽ tự phát lại từ 24/10 năm sau).
+- Kiểm (hai máy để ngày 1/11): APK cài đè UBS1 và dGen1, mở bằng `monkey`, clip Noel chạy trên cả hai. Bảng "Có gì mới" đã hiện mục 1.46.0 trên cả hai ở bản build đầu (cùng version, câu chữ cũ); câu chữ mới kiểm trong Cài đặt > "Có gì mới" trên UBS1. Đo 3 lượt trên UBS1 (chạm icon ở launcher): Trang chủ đứng yên trung vị 4,57 s, ngang 1.44.1 và 1.45.0; trong thân clip khoảng dài nhất không có khung mới 0,16 đến 0,18 s, cuối đoạn vẫy có khoảng 0,26 đến 0,28 s như các bản trước; PSS app giây 13 khoảng 100,8 MB.
+
 ## [1.45.0] (2026-10-26): Clip mở app theo dịp lễ, bắt đầu với Halloween
 ### Added
 - **Clip Halloween, phát từ 24 tới hết 31/10:** panda đội mũ phù thủy trên bộ tóc giả, khoác áo choàng có sao, gõ đũa phép cho hai cánh cửa thư viện tự mở, bên trong có bí ngô cười, nến, dơi nhỏ; quay lại vẫy đũa. Làm bằng Grok Imagine trong Grok chat (Grok mặc đồ phù thủy cho khung đầu clip 1.44.1, rồi làm video từ ảnh đó), cắt về 4,20 s (1,6 · 1,3 · 1,6 lần), 1,65 MB.

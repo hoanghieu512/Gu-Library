@@ -95,8 +95,8 @@ Chi tiết từng bản nằm ở `CHANGELOG.md` và `Docs/gu-library-ops-qa-pro
 
 ## Việc còn mở (25/10/2026)
 
-- Clip theo dịp lễ (1.45.0): mới có Halloween (24 đến 31/10). Noel và Tết chưa làm; Tết theo âm lịch nên ghi ngày dương lịch của từng năm. Mỗi clip lễ thêm khoảng 1,9 MB vào APK: nhiều clip thì cân nhắc bỏ clip lễ đã qua ở bản sau.
-- 1.44.1 (clip mở app làm bằng Grok) đã merge, tag, push ngày 25/10; Gú cài ngày 26/10 (lên thẳng từ 1.43.0), APK `75cb7e6` ở `releases/`.
+- Clip theo dịp lễ: Halloween 24 đến 31/10 (1.45.0), Noel 1/11 đến 31/12 (1.46.0). Tết chưa làm; Tết theo âm lịch nên ghi ngày dương lịch của từng năm. Mỗi clip lễ thêm 1,9 đến 2,4 MB vào APK (1.46.0: 10,9 MB): nhiều clip thì cân nhắc bỏ clip lễ đã qua ở bản sau. Máy test chưa tới ngày lễ thì clip lễ không tự phát; kiểm bằng JUnit và xem thẳng file clip, đổi ngày trên máy chỉ khi huynh cho phép.
+- Máy Gú: 1.45.0 (clip Halloween), cài trước 31/10 (không ghi ngày cụ thể). 1.46.0 (clip Noel, phát ngay từ 1/11) chờ lên máy Gú; APK ở `releases/`.
 - Video mở app: chưa kiểm "Xoá hiệu ứng động" trên máy (cần đổi thang hiệu ứng hệ thống). Để lại từ review: xoay máy giữa clip thì mặt video giữ kích thước cũ; hai ảnh tĩnh giải mã trên luồng chính lúc khởi động; lỗi đồng bộ trong `prepare()` gỡ view giữa callback của nó; script video để sót file tạm; TalkBack vẫn với tới Trang chủ dưới lớp video; vài ca rẻ còn thiếu trong `OpeningFlowTest`.
 - Trang chủ tự đứng hình 1,2 đến 1,9 s ngay sau lần vẽ đầu (lúc mở lạnh, UBS1): việc của chính Trang chủ (dựng kệ, đếm tài liệu), chưa tìm ra phần nào nặng. Gỡ được thì mở app nhanh hơn ở mọi bản.
 - Chưa tái hiện được trạng thái provider giấu kho trên máy. Nhập lô dừng giữa chừng và `createDir` không xoá được bản trùng chưa kiểm trên máy.

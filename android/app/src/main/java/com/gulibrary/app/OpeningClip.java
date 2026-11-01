@@ -6,7 +6,8 @@ package com.gulibrary.app;
 // passes the phone's local date. Each clip is cut by scripts/make-opening-video.sh.
 enum OpeningClip {
     DEFAULT(R.raw.opening, R.drawable.opening_first, R.drawable.opening_last),
-    HALLOWEEN(R.raw.opening_halloween, R.drawable.opening_halloween_first, R.drawable.opening_halloween_last);
+    HALLOWEEN(R.raw.opening_halloween, R.drawable.opening_halloween_first, R.drawable.opening_halloween_last),
+    NOEL(R.raw.opening_noel, R.drawable.opening_noel_first, R.drawable.opening_noel_last);
 
     /** The clip, its first frame (shown while the decoder starts) and its last (held, then faded). */
     final int video;
@@ -19,9 +20,13 @@ enum OpeningClip {
         this.lastFrame = lastFrame;
     }
 
-    /** month is 1 to 12. Halloween: 24 to 31 October, the week leading up to the 31st. */
+    /**
+     * month is 1 to 12. Halloween: 24 to 31 October, the week leading up to the 31st. Noel: from the
+     * day after Halloween to the end of December (Gú wanted the Christmas mood that early).
+     */
     static OpeningClip forDate(int month, int day) {
         if (month == 10 && day >= 24) return HALLOWEEN;
+        if (month == 11 || month == 12) return NOEL;
         return DEFAULT;
     }
 }
