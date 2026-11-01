@@ -20,6 +20,19 @@ public class OpeningClipTest {
     }
 
     @Test
+    public void christmasRunsTheWholeOfDecember() {
+        assertEquals(OpeningClip.NOEL, OpeningClip.forDate(12, 1));
+        assertEquals(OpeningClip.NOEL, OpeningClip.forDate(12, 24));
+        assertEquals(OpeningClip.NOEL, OpeningClip.forDate(12, 31));
+    }
+
+    @Test
+    public void theDefaultClipOnEitherSideOfChristmas() {
+        assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(11, 30));
+        assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(1, 1));
+    }
+
+    @Test
     public void eachClipPlaysItsOwnVideoAndStills() {
         assertEquals(R.raw.opening, OpeningClip.DEFAULT.video);
         assertEquals(R.drawable.opening_first, OpeningClip.DEFAULT.firstFrame);
@@ -27,12 +40,14 @@ public class OpeningClipTest {
         assertEquals(R.raw.opening_halloween, OpeningClip.HALLOWEEN.video);
         assertEquals(R.drawable.opening_halloween_first, OpeningClip.HALLOWEEN.firstFrame);
         assertEquals(R.drawable.opening_halloween_last, OpeningClip.HALLOWEEN.lastFrame);
+        assertEquals(R.raw.opening_noel, OpeningClip.NOEL.video);
+        assertEquals(R.drawable.opening_noel_first, OpeningClip.NOEL.firstFrame);
+        assertEquals(R.drawable.opening_noel_last, OpeningClip.NOEL.lastFrame);
     }
 
     @Test
     public void theDefaultClipOnOtherDays() {
         assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(1, 1));
         assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(9, 30));
-        assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(12, 31));
     }
 }
