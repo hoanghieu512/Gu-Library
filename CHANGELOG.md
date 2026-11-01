@@ -2,6 +2,15 @@
 
 Theo [Semantic Versioning](https://semver.org/). Mỗi milestone Phase 1 = một minor; polish/sửa lỗi = patch.
 
+## [1.46.0] (2026-11-01): Clip mở app mùa Noel
+### Added
+- **Clip Noel, phát cả tháng 12:** panda hoá ông già Noel (mũ Noel đội trên bộ tóc giả, áo đỏ viền trắng, thắt lưng đen, không râu để lộ mặt), rung chuông vàng cho lấp lánh và bông tuyết bay ra, hai cánh cửa tự mở trên bản lề vào thư viện có cây thông đèn sao, quà, dây kim tuyến, tuyết rơi ngoài cửa sổ; quay lại vẫy chuông, tay ôm hộp quà. Làm bằng Grok Imagine hai bước như clip Halloween, đạt ngay lượt đầu; cắt về 4,20 s (1,5 · 1,45 · 1,4 lần), 2,08 MB.
+- `OpeningClip.NOEL` cho tháng 12; JUnit thêm các ngày 30/11, 1/12, 24/12, 31/12 và 1/1.
+### Notes
+- Ghi chú cho Pé chỉ hé "một bất ngờ nhỏ cho mùa lễ cuối năm": Gú cài trong tháng 11 sẽ thấy clip mặc định, clip Noel để dành tới 1/12.
+- APK 10 891 829 B, hơn 1.45.0 khoảng 2,35 MB. Clip Halloween giữ lại (sẽ tự phát lại từ 24/10 năm sau).
+- Kiểm (hai máy để ngày 1/11, đã qua Halloween): APK cài đè UBS1 và dGen1, mở bằng `monkey`, clip mặc định chạy (đúng: hết Halloween là về clip mặc định) rồi bảng "Có gì mới" hiện mục 1.46.0 trên cả hai. Clip Noel chưa phát trên máy vì chưa tới tháng 12: kiểm bằng JUnit và xem từng khung của file đã cắt. e2e 10/10, 5 ph 8 s, $0. Không đo lại thời gian mở app: đường chạy không đổi, clip mặc định là clip của 1.44.1.
+
 ## [1.45.0] (2026-10-26): Clip mở app theo dịp lễ, bắt đầu với Halloween
 ### Added
 - **Clip Halloween, phát từ 24 tới hết 31/10:** panda đội mũ phù thủy trên bộ tóc giả, khoác áo choàng có sao, gõ đũa phép cho hai cánh cửa thư viện tự mở, bên trong có bí ngô cười, nến, dơi nhỏ; quay lại vẫy đũa. Làm bằng Grok Imagine trong Grok chat (Grok mặc đồ phù thủy cho khung đầu clip 1.44.1, rồi làm video từ ảnh đó), cắt về 4,20 s (1,6 · 1,3 · 1,6 lần), 1,65 MB.
