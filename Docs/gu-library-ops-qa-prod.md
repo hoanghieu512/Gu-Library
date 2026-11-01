@@ -4,8 +4,8 @@
 Obsidian. File này dành cho huynh (và cả hai CC khi cần dựng lại) — không phải tài liệu cho Gú.*
 
 - **App** *(Mac ghi dòng này)*: **Prod (máy Gú) = v1.45.0** (cài trước 2026-10-31, APK `bad976c`) ·
-  **main = v1.45.0** (tag `v1.45.0`, merge `0022ded`: clip mở app theo dịp lễ, bắt đầu với Halloween
-  24 đến 31/10) · cập nhật 2026-11-01
+  **main = v1.46.0** (tag `v1.46.0`, merge `985f7ff`: clip mở app mùa Noel, phát từ 1/11 tới hết
+  31/12; APK nghiệm thu `432988c` ở `releases/`, chưa lên máy Gú) · cập nhật 2026-11-01
 
 - **Worker** *(Atomman ghi dòng này)*: v0.20.2 (OCR trang ảnh: QA + Prod đã bật, tồn đã xong) · cập nhật 2026-10-08
 
