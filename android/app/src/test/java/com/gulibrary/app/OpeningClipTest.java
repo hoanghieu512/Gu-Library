@@ -14,21 +14,22 @@ public class OpeningClipTest {
     }
 
     @Test
-    public void theDefaultClipOnEitherSideOfHalloween() {
+    public void theDefaultClipTheDayBeforeHalloween() {
         assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(10, 23));
-        assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(11, 1));
     }
 
+    // Gú wanted the Christmas mood right after Halloween (huynh, 1/11): November and December.
     @Test
-    public void christmasRunsTheWholeOfDecember() {
+    public void christmasRunsFromTheDayAfterHalloweenToTheEndOfDecember() {
+        assertEquals(OpeningClip.NOEL, OpeningClip.forDate(11, 1));
+        assertEquals(OpeningClip.NOEL, OpeningClip.forDate(11, 30));
         assertEquals(OpeningClip.NOEL, OpeningClip.forDate(12, 1));
         assertEquals(OpeningClip.NOEL, OpeningClip.forDate(12, 24));
         assertEquals(OpeningClip.NOEL, OpeningClip.forDate(12, 31));
     }
 
     @Test
-    public void theDefaultClipOnEitherSideOfChristmas() {
-        assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(11, 30));
+    public void theDefaultClipFromNewYear() {
         assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(1, 1));
     }
 

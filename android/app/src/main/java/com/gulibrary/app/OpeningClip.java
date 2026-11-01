@@ -20,10 +20,13 @@ enum OpeningClip {
         this.lastFrame = lastFrame;
     }
 
-    /** month is 1 to 12. Halloween: 24 to 31 October, the week leading up to the 31st. Noel: all of December. */
+    /**
+     * month is 1 to 12. Halloween: 24 to 31 October, the week leading up to the 31st. Noel: from the
+     * day after Halloween to the end of December (Gú wanted the Christmas mood that early).
+     */
     static OpeningClip forDate(int month, int day) {
         if (month == 10 && day >= 24) return HALLOWEEN;
-        if (month == 12) return NOEL;
+        if (month == 11 || month == 12) return NOEL;
         return DEFAULT;
     }
 }
