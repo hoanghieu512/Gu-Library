@@ -480,15 +480,19 @@ Obsidian. File này dành cho huynh (và cả hai CC khi cần dựng lại) —
     → Con số "giữ lại" là **PSS kế toán**, RAM vật lý thực bị chiếm nhỏ hơn nhiều. *Phép thử tuyệt
     đối (chưa cần chạy):* ép áp lực bộ nhớ thật rồi đo lại — chỉ làm nếu sau này thấy máy Gú ì.
 - **v1.46.0: clip mở app mùa Noel (1/11).** Nhánh `feat/noel-clip` rồi `release/1.46.0`.
-  `OpeningClip.NOEL` phát cả tháng 12 (huynh chốt 1/11, nhân vật ông già Noel). Ghi chú cho Pé chỉ
-  hé một bất ngờ cho mùa lễ cuối năm, để clip Noel còn là bất ngờ ngày 1/12.
+  `OpeningClip.NOEL` phát từ 1/11 tới hết 31/12, nhân vật ông già Noel. Ban đầu định phát từ 1/12
+  cho thành bất ngờ; huynh đổi ý cùng ngày vì Gú muốn có không khí Noel ngay sau Halloween, nên ghi
+  chú cho Pé nói thẳng Noel tới sớm.
   - **Verify:** vitest 520/520, JUnit 37/37 (`OpeningClip` 6), lint 0 lỗi, tsc. Hai máy test để ngày
-    1/11 (đã qua Halloween). APK release 1.46.0 sha1 `6880c86…` (10 891 829 B, hơn 1.45.0 khoảng
-    2,35 MB, cất ở `releases/`) cài đè trên UBS1 + dGen1, mở bằng `monkey`: clip mặc định chạy (hết
-    Halloween tự về clip mặc định, kiểm được trên máy thật) rồi bảng "Có gì mới" hiện đúng mục
-    1.46.0 trên **cả hai**. Clip Noel chưa phát trên máy vì chưa tới tháng 12: kiểm bằng JUnit và
-    từng khung của file đã cắt. Không đo lại thời gian mở app (đường chạy không đổi).
-    **e2e 10/10 · 5 ph 8 s · $0 · Haiku 5.5 (không gọi model) · app v1.46.0.**
+    1/11. APK release 1.46.0 sha1 `432988c…` (10 891 869 B, hơn 1.45.0 khoảng 2,35 MB, cất ở
+    `releases/`; bản build đầu `6880c86` phát Noel từ 1/12, đã thay, chưa từng lên máy Gú) cài đè
+    trên UBS1 + dGen1, mở bằng `monkey`: clip Noel chạy trên **cả hai**. Bảng "Có gì mới" hiện mục
+    1.46.0 trên cả hai ở bản build đầu (cùng version nên bản sau không hiện lại); câu chữ mới kiểm
+    trong Cài đặt > "Có gì mới" trên UBS1. Đo 3 lượt trên UBS1 (chạm icon ở launcher): Trang chủ
+    đứng yên 4,54 · 4,57 · 4,58 s (trung vị 4,57 s, ngang 1.44.1 và 1.45.0); trong thân clip khoảng
+    dài nhất không có khung mới 0,16 đến 0,18 s, cuối đoạn vẫy có khoảng 0,26 đến 0,28 s như các bản
+    trước; PSS app giây 13 khoảng 100,8 MB.
+    **e2e 10/10 · 5 ph 15 s · $0 · Haiku 5.5 (không gọi model) · app v1.46.0.**
   - **Nguồn clip Noel:** Grok Imagine trong Grok chat, hai bước như clip Halloween, đạt ngay lượt
     đầu, huynh duyệt 1/11. Bước 1 (sửa ảnh, tải lên khung đầu clip mặc định, 720 × 1280), prompt
     nguyên văn: "Edit this image and keep everything else exactly the same: the panda's pose,
