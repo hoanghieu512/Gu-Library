@@ -8,8 +8,8 @@
 //     --out ~/Dev/art/gu-library/opening [--ref resources/source-1024.png]
 //
 // Writes <out>/<name>-<model-slug>-<k>.png and keeps a running total in <out>/spend.json; refuses
-// to start once that total reaches SPEND_CAP_USD. The key comes only from OPENROUTER_API_KEY and is
-// never printed. Source images stay outside the repo (public): only the cut WebP files are committed.
+// to start once that total reaches SPEND_CAP_USD. The key comes only from OPENROUTER_API_KEY (the environment or
+// the repo's git-ignored .env) and is never printed. Source images stay outside the repo (public): only the cut WebP files are committed.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -38,6 +38,9 @@ async function readSpend(file) {
 }
 
 async function main() {
+  // The key lives in the repo's git-ignored .env (moved out of ~/.bash_profile on 2026-11-29).
+  const envFile = new URL('../.env', import.meta.url);
+  if (!process.env.OPENROUTER_API_KEY && existsSync(envFile)) process.loadEnvFile(envFile);
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) throw new Error('OPENROUTER_API_KEY is not set');
   const a = args(process.argv.slice(2));
