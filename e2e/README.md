@@ -111,6 +111,8 @@ hạn lượt).
 ## Máy hỗ trợ
 
 - **Chỉ UBS1.**
+- Redmi Note 9S (máy QA thứ hai từ 9/11/2026) chưa chạy e2e: MIUI chặn chạm giả từ adb tới khi bật
+  "Gỡ lỗi USB (Cài đặt bảo mật)" trong Tùy chọn nhà phát triển.
 - **dGen1 (`k6789v1_64`) không dùng được — đã thử lại từ máy vừa reboot (08/10 tối), vẫn đỏ.**
   `app.open()` force-stop app ở đầu mỗi test. Trên dGen1 (ethOS, WebView 124) chỉ **một** lần
   force-stop khi renderer đang chạy là đủ: app mở lại thì hệ thống từ chối dựng renderer

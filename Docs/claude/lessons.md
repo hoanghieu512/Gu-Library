@@ -1,6 +1,6 @@
 # Bài học và quyết định đã chốt
 
-Bản tóm cho mọi phiên Claude Code, local lẫn cloud. Nguồn gốc là memory trên Mac và log phiên trong vault Obsidian, hai thứ không có trên GitHub. Repo này **public**: chỉ ghi điều kỹ thuật, không thông tin riêng tư, không khoá hay mật khẩu. Cập nhật lần cuối 25/10/2026 (nhánh `release/1.44.0` chờ huynh duyệt và merge; main = 1.43.1, tag `v1.43.1`; máy Gú chạy 1.43.0 từ 21/10).
+Bản tóm cho mọi phiên Claude Code, local lẫn cloud. Nguồn gốc là memory trên Mac và log phiên trong vault Obsidian, hai thứ không có trên GitHub. Repo này **public**: chỉ ghi điều kỹ thuật, không thông tin riêng tư, không khoá hay mật khẩu. Cập nhật lần cuối 26/12/2026 (main = 1.46.0, tag `v1.46.0`; máy Gú chạy 1.45.0 theo ops doc, 1.46.0 chờ lên máy Gú).
 
 Chi tiết từng bản nằm ở `CHANGELOG.md` và `Docs/gu-library-ops-qa-prod.md` §8.1. File này chỉ giữ thứ dễ quên hoặc đã từng cắn.
 
@@ -45,6 +45,7 @@ Chi tiết từng bản nằm ở `CHANGELOG.md` và `Docs/gu-library-ops-qa-pro
 - Icon đã mang nghĩa trong app: `swapHorizontalOutline` là Chuyển (di chuyển file), `refresh` là làm mới, `syncCircle` là Syncthing. Tra trước khi thêm icon.
 - Bản release không in `console.*` ra logcat. **Đừng bật `loggingBehavior`** trong `capacitor.config.ts`: khi đó Capacitor stringify và in nội dung mọi lệnh plugin (sidecar, nội dung `writeFile`). Cảnh báo cần thấy ở bản release thì gọi `logWarn` (`src/plugins/appLog.ts`, đọc bằng `adb logcat -s GuApp`).
 - `react-pdf` 10.4.1 ghim cùng `pdfjs-dist` 5.4.296 (lệch version là lỗi worker). Viewer lazy-load vì react-pdf cần `DOMMatrix`, jsdom không có.
+- Ảnh lặp phủ kín màn đặt ở `--background` của `IonContent` là một lớp đứng yên dưới vùng cuộn: GPU tốn thêm khoảng 2 ms mỗi khung khi cuộn (UBS1, Trang chủ giật 4,6% lên 6,8%; đổi SVG sang `stroke-opacity` không đỡ). Vẽ vào `ion-content::part(scroll)` với `background-attachment: local` thì không tốn thêm (hình cuộn theo trang). Ảnh chỉ phủ một phần màn (cảnh đáy màn Tìm) thì rẻ.
 - Mọi thứ khổ cố định đặt lên kệ Home (máy ép sách, bookend) phải nằm trong mảng bề rộng đưa cho `packShelves`.
 - Ngay sau khi Trang chủ vẽ xong lần đầu lúc mở lạnh, WebView đứng 1,2 đến 1,9 s (UBS1, đo bằng khoảng cách `requestAnimationFrame` qua `logWarn`) và chặn luôn luồng giao diện của app: animation CSS (kể cả chỉ `transform`) và cả `TextureView` native đều đứng theo. Hiệu ứng cần chạy lúc đó phải dùng `SurfaceView` (bộ giải mã đẩy khung thẳng lên compositor), hoặc chờ WebView vẽ mượt lại rồi mới chạy.
 - Splash hệ thống tắt ngay khi Activity vẽ khung đầu, trong khi WebView còn khởi động khoảng 0,8 s, nên icon splash thường không kịp hiện (UBS1, kể cả mở từ launcher). Thứ cần thấy trong khoảng đó vẽ ở `index.html`. Splash, `windowBackground`, `backgroundColor` của Capacitor và nền `body` cùng một màu kem thì không còn khung trắng.
@@ -71,6 +72,8 @@ Chi tiết từng bản nằm ở `CHANGELOG.md` và `Docs/gu-library-ops-qa-pro
 
 ## Bẫy thiết bị (chỉ ở local)
 
+- QA từ 9/11/2026: UBS1 và Redmi Note 9S (MIUI, Android 12, 1080 × 2400). dGen1 màn vuông chỉ kiểm khi cần, đừng thiết kế theo nó.
+- Redmi Note 9S: `adb shell input` bị chặn (`INJECT_EVENTS`) tới khi bật "Gỡ lỗi USB (Cài đặt bảo mật)" trong Tùy chọn nhà phát triển (MIUI đòi tài khoản Mi). Chưa bật thì chỉ chụp màn và mở app bằng `am start -n com.gulibrary.app/.MainActivity`.
 - UBS1: đồng hồ có thể tụt về năm 2024 sau khi khởi động lại; test đọc đỏ thì xem `adb shell date` trước. Gboard trên UBS1 nuốt chữ "u". Bàn phím che nút trong sheet.
 - UBS1: cài đè APK có lúc bị Play Protect hỏi "Send app for a security check?" và `adb install` treo tới khi bấm; chọn "Don't send".
 - dGen1: chỉ một lần `am force-stop` lúc renderer đang chạy là WebView đen tới khi khởi động lại máy. Mở bằng `adb shell monkey -p com.gulibrary.app -c android.intent.category.LAUNCHER 1`, không relaunch. Màn vuông 720 × 720.
@@ -79,7 +82,7 @@ Chi tiết từng bản nằm ở `CHANGELOG.md` và `Docs/gu-library-ops-qa-pro
 - Kho QA trên UBS1 ở `/sdcard/Download/kho`; kéo sidecar về Mac bằng `adb exec-out tar`.
 - Kiểm tay không cần agent-device: `adb shell uiautomator dump` thấy `aria-label` của WebView; bấm vào node **nhỏ nhất** khớp nhãn (node cha chứa chữ của mọi con), và tránh phần node nằm dưới thanh tab (gáy sách ở Trang chủ, cuối danh sách chọn tài liệu của pane dưới trên dGen1).
 - `adb shell input` bắn ngay lúc WebView đang bận (vd màn Tìm vừa nạp lại chỉ mục) thì chạm và phím có thể mất: chờ bàn phím hiện rồi mới gõ. Ô ở cuối màn Cài đặt nằm ngoài khung trên dGen1 (bounds `[0,0][0,0]`): cuộn trước khi bấm.
-- Đo "bao lâu sau trang đầu thì X hiện": `adb shell screenrecord` chỉ ghi khung khi màn đổi, `ffprobe -show_entries frame=pts_time` cho mốc từng khung. Độ giật: `dumpsys gfxinfo com.gulibrary.app reset`, thao tác, rồi đọc "Janky frames"; so với bản trước cùng cách làm, vì một lượt lệch tới vài điểm phần trăm.
+- Đo "bao lâu sau trang đầu thì X hiện": `adb shell screenrecord` chỉ ghi khung khi màn đổi, `ffprobe -show_entries frame=pts_time` cho mốc từng khung. Độ giật: `dumpsys gfxinfo com.gulibrary.app reset`, thao tác, rồi đọc "Janky frames"; so với bản trước cùng cách làm, vì một lượt lệch tới vài điểm phần trăm. Đồng hồ trên thanh trạng thái nhảy phút cũng sinh khung: bỏ dải trên cùng khi tìm khung cuối lúc mở lạnh.
 
 ## Quyết định sản phẩm đã chốt
 
@@ -93,9 +96,10 @@ Chi tiết từng bản nằm ở `CHANGELOG.md` và `Docs/gu-library-ops-qa-pro
 - Asset AI: model ảnh không giữ được một bộ (máy ép, cửa), nên sinh ít mảnh và suy phần còn lại bằng code. Higgsfield Genjutsu cần một clip tham chiếu làm chuyển động và cho ra khổ theo clip đó (muốn video dọc thì quay clip tham chiếu dọc). OpenRouter có nano-banana nhưng hay bị giới hạn lượt; `google/gemini-3.1-flash-image` thay được. Grok Imagine (trong Grok chat; API xAI tính tiền riêng, không nằm trong gói) coi ảnh tải lên là tham chiếu, không giữ đúng làm khung đầu; cửa hai cánh chỉ mở đúng khi prompt tả bản lề (cánh cứng xoay vào trong quanh mép ngoài, không trượt, không gập, máy quay đứng yên ngoài cửa): prompt ngắn 0 trên 2 lượt đạt, prompt tả bản lề 3 trên 3. Đổi trang phục: cho Grok sửa ảnh khung đầu trước rồi làm video từ ảnh đó, nhân vật và cửa giữ được; cửa mở bằng phép vẫn cần đoạn tả bản lề. Grok vẫn có thể vẽ chữ (bìa sách "Book of Spells") dù prompt dặn không chữ.
 - Lớp nền `KhoRow`, `GuSheet`, `GuDialog`: danh sách hành động do màn truyền vào. Bảy beat liên tiếp không phải sửa interface của chúng; giữ như vậy.
 
-## Việc còn mở (25/10/2026)
+## Việc còn mở (26/12/2026)
 
-- Clip theo dịp lễ: Halloween 24 đến 31/10 (1.45.0), Noel 1/11 đến 31/12 (1.46.0). Tết chưa làm; Tết theo âm lịch nên ghi ngày dương lịch của từng năm. Mỗi clip lễ thêm 1,9 đến 2,4 MB vào APK (1.46.0: 10,9 MB): nhiều clip thì cân nhắc bỏ clip lễ đã qua ở bản sau. Máy test chưa tới ngày lễ thì clip lễ không tự phát; kiểm bằng JUnit và xem thẳng file clip, đổi ngày trên máy chỉ khi huynh cho phép.
+- Clip theo dịp lễ: Halloween 24 đến 31/10 (1.45.0), Noel 1/11 đến 31/12 (1.46.0). Trên `main` clip lễ chỉ theo ngày (`OpeningClip.java`), không có công tắc riêng. Clip Tết chưa làm (Tết 2027 là 6/2/2027); Tết theo âm lịch nên ghi ngày dương lịch của từng năm. Mỗi clip lễ thêm 1,9 đến 2,4 MB vào APK (1.46.0: 10,9 MB): nhiều clip thì cân nhắc bỏ clip lễ đã qua ở bản sau. Máy test chưa tới ngày lễ thì clip lễ không tự phát; kiểm bằng JUnit và xem thẳng file clip, đổi ngày trên máy chỉ khi huynh cho phép.
+- Theme Noel cho cả app: **đã gác lại 26/12/2026** vì hình ảnh và giao diện chưa ưng, không phải vì lỗi code. Không làm tiếp, merge hay phát hành khi huynh chưa bảo. Code nằm ở nhánh `feat/holiday-theme` (chỉ có trên Mac, chưa push), gồm lớp trang trí, công tắc "Trang trí dịp lễ" (tắt cả theme lẫn clip lễ) và lịch dịp lễ `src/season/`; `main` không có phần nào. Quay lại thì chốt mockup mới trước rồi mới sửa code.
 - Máy Gú: 1.45.0 (clip Halloween), cài trước 31/10 (không ghi ngày cụ thể). 1.46.0 (clip Noel, phát ngay từ 1/11) chờ lên máy Gú; APK ở `releases/`.
 - Video mở app: chưa kiểm "Xoá hiệu ứng động" trên máy (cần đổi thang hiệu ứng hệ thống). Để lại từ review: xoay máy giữa clip thì mặt video giữ kích thước cũ; hai ảnh tĩnh giải mã trên luồng chính lúc khởi động; lỗi đồng bộ trong `prepare()` gỡ view giữa callback của nó; script video để sót file tạm; TalkBack vẫn với tới Trang chủ dưới lớp video; vài ca rẻ còn thiếu trong `OpeningFlowTest`.
 - Trang chủ tự đứng hình 1,2 đến 1,9 s ngay sau lần vẽ đầu (lúc mở lạnh, UBS1): việc của chính Trang chủ (dựng kệ, đếm tài liệu), chưa tìm ra phần nào nặng. Gỡ được thì mở app nhanh hơn ở mọi bản.
