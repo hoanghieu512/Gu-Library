@@ -5,7 +5,7 @@ import {
   IonSegment, IonSegmentButton, IonLabel, IonToggle,
 } from '@ionic/react';
 import {
-  folderOutline, syncOutline, textOutline, phonePortraitOutline, searchOutline, enterOutline,
+  folderOutline, syncOutline, textOutline, phonePortraitOutline, searchOutline, enterOutline, giftOutline,
 } from 'ionicons/icons';
 import { getRootUri, pickAndSaveRoot } from '../storage/repo';
 import { readableTreePath } from '../storage/safPath';
@@ -21,6 +21,7 @@ import { KhoUnreadableError, KHO_UNREADABLE_MESSAGE } from '../plugins/khoUnread
 import { useGuToast } from '../lib/useGuToast';
 import { SYNC_MAP } from '../sync/syncLabels';
 import { getOpeningEnabled, setOpeningEnabled } from '../opening/openingPref';
+import { getHolidayEnabled, setHolidayEnabled } from '../season/holidayPref';
 
 // Settings: every item is a paper card (`SettingsRow`). Only the LOOK is shared: every behaviour
 // (pick the folder, open the Sync/Perf modals, change the Viewer font size) stays here.
@@ -32,6 +33,7 @@ export default function SettingsPage() {
   const [scale, setScale] = useState<string>('1');
   // null until read; a read error shows off, since the doors do not play then either.
   const [openingOn, setOpeningOn] = useState<boolean | null>(null);
+  const [holidayOn, setHolidayOn] = useState<boolean | null>(null);
   // Trạng thái đồng bộ: dùng LẠI hook + bộ nhãn của SyncPill (cùng nguồn với đèn ở Home).
   const { light } = useSyncStatus();
   const sync = SYNC_MAP[light];
@@ -41,6 +43,7 @@ export default function SettingsPage() {
     getDeviceId().then(setDeviceId).catch(() => setDeviceId(''));
     getBaseScale().then((v) => setScale(String(v))).catch(() => setScale('1'));
     getOpeningEnabled().then(setOpeningOn).catch(() => setOpeningOn(false));
+    getHolidayEnabled().then(setHolidayOn).catch(() => setHolidayOn(false));
   }, []);
 
   const pick = async () => { await pickAndSaveRoot(); setRoot(await getRootUri()); };
@@ -50,6 +53,13 @@ export default function SettingsPage() {
     const next = !openingOn;
     setOpeningOn(next);
     setOpeningEnabled(next).catch(() => { /* the row shows it; next launch reads the old value */ });
+  };
+
+  const toggleHoliday = () => {
+    if (holidayOn === null) return;
+    const next = !holidayOn;
+    setHolidayOn(next);
+    setHolidayEnabled(next).catch(() => setHolidayOn(!next));
   };
 
   const chevron = <Chevron />;
@@ -102,6 +112,13 @@ export default function SettingsPage() {
           onClick={toggleOpening}
           ariaLabel={openingOn === null ? 'Hiệu ứng mở cửa' : `Hiệu ứng mở cửa: ${openingOn ? 'bật' : 'tắt'}`}
           trailing={<IonToggle checked={openingOn === true} aria-hidden style={{ pointerEvents: 'none' }} />}
+        />
+
+        <Row
+          icon={giftOutline} title="Trang trí dịp lễ" hint="Đồ trang trí và clip mở app theo dịp lễ"
+          onClick={toggleHoliday}
+          ariaLabel={holidayOn === null ? 'Trang trí dịp lễ' : `Trang trí dịp lễ: ${holidayOn ? 'bật' : 'tắt'}`}
+          trailing={<IonToggle checked={holidayOn === true} aria-hidden style={{ pointerEvents: 'none' }} />}
         />
 
         <Row

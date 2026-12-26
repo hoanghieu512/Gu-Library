@@ -6,8 +6,10 @@ import { invalidateKho } from '../storage/khoSnapshot';
 import { KHO_UNREADABLE_MESSAGE } from '../plugins/khoUnreadable';
 import SettingsPage from './SettingsPage';
 import { prefs } from '../test/fakePreferences';
+import { useSeasonTheme, useActiveSeason } from '../season/seasonTheme';
 
 vi.mock('@capacitor/preferences', () => import('../test/fakePreferences'));
+vi.mock('@capacitor/app', () => ({ App: { addListener: async () => ({ remove: () => {} }) } }));
 vi.mock('../plugins/safNative', () => ({ SafNative: {} }));
 vi.mock('../sync/useSyncStatus', () => ({ useSyncStatus: () => ({ light: 'unconfigured', refresh: () => {} }) }));
 vi.mock('../sync/SyncSettings', () => ({ default: () => null }));
@@ -48,6 +50,38 @@ describe('SettingsPage: "Hiệu ứng mở cửa"', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Hiệu ứng mở cửa: tắt' }));
     await screen.findByRole('button', { name: 'Hiệu ứng mở cửa: bật' });
     expect(prefs.has('opening_doors')).toBe(false);
+  });
+});
+
+describe('SettingsPage: "Trang trí dịp lễ"', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('shows on by default and turns off on tap', async () => {
+    render(<SettingsPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Trang trí dịp lễ: bật' }));
+    await screen.findByRole('button', { name: 'Trang trí dịp lễ: tắt' });
+    expect(prefs.get('holiday_decor')).toBe('off');
+  });
+
+  it('shows off when stored off, and back on after a tap', async () => {
+    prefs.set('holiday_decor', 'off');
+    render(<SettingsPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Trang trí dịp lễ: tắt' }));
+    await screen.findByRole('button', { name: 'Trang trí dịp lễ: bật' });
+    expect(prefs.has('holiday_decor')).toBe(false);
+  });
+
+  it('takes the Tet decoration off at once, without a restart', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 1, 6, 10, 0, 0));
+    function Probe() {
+      useSeasonTheme();
+      return <div data-testid="season">{useActiveSeason() ?? 'none'}</div>;
+    }
+    render(<><Probe /><SettingsPage /></>);
+    expect(screen.getByTestId('season').textContent).toBe('tet');
+    fireEvent.click(await screen.findByRole('button', { name: 'Trang trí dịp lễ: bật' }));
+    await waitFor(() => expect(screen.getByTestId('season').textContent).toBe('none'));
   });
 });
 

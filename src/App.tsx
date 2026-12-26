@@ -17,6 +17,7 @@ import { useAndroidBackButton } from './nav/useAndroidBackButton';
 import ShareReceiver from './import/ShareReceiver';
 import CrashNotice from './components/CrashNotice';
 import WhatsNewNotice from './components/WhatsNewNotice';
+import { useSeasonTheme } from './season/seasonTheme';
 
 // Lazy: react-pdf (pdf.js) is a heavy bundle + needs DOMMatrix (crashes in jsdom tests).
 // Code-split so it's not imported when App is evaluated (keeps smoke test green).
@@ -32,11 +33,17 @@ function BackButtonHandler() {
   return null;
 }
 
+function SeasonThemeHandler() {
+  useSeasonTheme();
+  return null;
+}
+
 export default function App() {
   return (
     <IonApp>
       <IonReactRouter>
         <BackButtonHandler />
+        <SeasonThemeHandler />
         <CrashNotice />
         <WhatsNewNotice />
         <ShareReceiver />
