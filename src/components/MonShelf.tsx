@@ -8,7 +8,11 @@ import { listInboxByMon } from '../import/inboxRepo';
 import { monColor } from '../lib/monColor';
 import { UNFILED } from '../import/prefix';
 import { spineWidth, packShelves } from '../home/shelf';
+import { placeShelfDecor, rowFreeWidths, type ShelfPiece } from '../home/shelfDecor';
 import { spineLabel } from '../home/spineLabel';
+import SeasonDecor from '../season/SeasonDecor';
+import { useActiveSeason } from '../season/seasonTheme';
+import type { SeasonDecorSlot } from '../season/decorSlots';
 
 // Home "Tủ sách luật" — Beat 2: DA SÁCH (visual). Khung + layout động = Beat 1 (shelf.ts, KHÔNG đụng).
 // Beat này biến gáy KHỐI TRƠN → gáy sách luật: da nâu tint theo màu môn + band nhũ vàng tên môn chạy
@@ -137,6 +141,21 @@ function Bookend() {
   );
 }
 
+const PIECE_SLOT: Record<ShelfPiece, SeasonDecorSlot> = { scene: 'shelfScene', melon: 'shelfMelon', goat: 'shelfGoat' };
+const PIECE_SHADOW = 5;
+
+function ShelfDecor({ piece, room }: { piece: ShelfPiece; room: number }) {
+  return (
+    <div aria-hidden style={{
+      position: 'absolute', right: 0, bottom: -PIECE_SHADOW, width: room, zIndex: 0, pointerEvents: 'none',
+      display: 'flex', justifyContent: piece === 'scene' ? 'flex-end' : 'center',
+      paddingRight: piece === 'scene' ? 2 : 0, boxSizing: 'border-box',
+    }}>
+      <SeasonDecor slot={PIECE_SLOT[piece]} />
+    </div>
+  );
+}
+
 interface Counts { docs: number; pending: number; }
 
 export default function MonShelf({ mons, onOpen, onRename, onDelete, onColor, refreshKey = 0 }: {
@@ -192,6 +211,11 @@ export default function MonShelf({ mons, onOpen, onRename, onDelete, onColor, re
     && mons[lastRow[lastRow.length - 1]].name !== UNFILED
     && width > 0 && lastRowW + GAP + BOOKEND_W <= width;
 
+  const season = useActiveSeason();
+  const readyToDecorate = season !== null && width > 0 && counts.size > 0;
+  const room = readyToDecorate ? rowFreeWidths(rows, widths, width, GAP, showBookend ? GAP + BOOKEND_W : 0) : [];
+  const pieces = placeShelfDecor(room);
+
   return (
     // Khung tủ gỗ bao 4 cạnh (viền dày) — bọc mọi hộc → cảm giác "tủ sách" thật.
     <div style={{
@@ -206,7 +230,7 @@ export default function MonShelf({ mons, onOpen, onRename, onDelete, onColor, re
                 headroom trên để nơ pending ló lên (không đè plank tầng trên). */}
             <div style={{
               display: 'flex', alignItems: 'flex-end', gap: GAP, minHeight: SHELF_H + 12, paddingTop: 12,
-              background: WOOD, overflow: 'visible',
+              background: WOOD, overflow: 'visible', position: 'relative',
               boxShadow: 'inset 0 7px 10px rgba(0,0,0,.5), inset 7px 0 9px rgba(0,0,0,.32), inset -7px 0 9px rgba(0,0,0,.32)',
             }}>
               {row.map((idx) => {
@@ -225,6 +249,7 @@ export default function MonShelf({ mons, onOpen, onRename, onDelete, onColor, re
               {/* Bookend chỉ ở tầng cuối, khi phần tử cuối KHÔNG phải book press (press tự chặn
                   cuối kệ) VÀ tầng đó còn dư chỗ cho nó (xem showBookend). */}
               {ri === rows.length - 1 && showBookend && <Bookend />}
+              {pieces[ri] && <ShelfDecor piece={pieces[ri]} room={room[ri]} />}
             </div>
             {/* Ván đáy hộc (mặt gỗ trên có ánh sáng, dưới có bóng) */}
             <div style={{ height: BOARD_H, background: 'linear-gradient(180deg, #8a5f2e, #5b3d1c)', boxShadow: '0 3px 4px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.18)' }} />
