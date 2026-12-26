@@ -9,7 +9,7 @@
 # with its first and last frames. Which clip plays on which day: OpeningClip.java.
 set -euo pipefail
 
-src=${1:?usage: make-opening-video.sh <source.mp4> [default|halloween|noel]}
+src=${1:?usage: make-opening-video.sh <source.mp4> [default|halloween|noel|tet]}
 clip=${2:-default}
 case "$clip" in
   default)
@@ -39,8 +39,14 @@ case "$clip" in
 [0:v]trim=start=1.0:end=3.8,setpts=(PTS-STARTPTS)/1.45[b];\
 [0:v]trim=start=3.8,setpts=(PTS-STARTPTS)/1.4[c]"
     ;;
+  tet)
+    name=opening_tet
+    cut="[0:v]trim=start=0:end=1.25,setpts=(PTS-STARTPTS)/1.6[a];\
+[0:v]trim=start=1.25:end=4.25,setpts=(PTS-STARTPTS)/1.4[b];\
+[0:v]trim=start=4.25,setpts=(PTS-STARTPTS)/1.4[c]"
+    ;;
   *)
-    echo "unknown clip: $clip (default, halloween, noel)" >&2
+    echo "unknown clip: $clip (default, halloween, noel, tet)" >&2
     exit 2
     ;;
 esac

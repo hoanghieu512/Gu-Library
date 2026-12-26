@@ -50,7 +50,7 @@ public class MainActivity extends BridgeActivity {
         if (OpeningGate.shouldPlay(savedInstanceState == null, getIntent().getAction(),
                 store.getString(OpeningGate.SWITCH_KEY, null), store.getString(OpeningGate.CRASH_KEY, null), animatorScale)) {
             Calendar today = Calendar.getInstance(); // the phone's local date
-            OpeningClip clip = OpeningClip.forDate(today.get(Calendar.MONTH) + 1, today.get(Calendar.DAY_OF_MONTH));
+            OpeningClip clip = OpeningClip.forDate(today.get(Calendar.YEAR), today.get(Calendar.MONTH) + 1, today.get(Calendar.DAY_OF_MONTH));
             opening = OpeningOverlay.attach(this, clip);
             opening.whenDone(() -> opening = null); // nothing of the clip outlives it
         }
