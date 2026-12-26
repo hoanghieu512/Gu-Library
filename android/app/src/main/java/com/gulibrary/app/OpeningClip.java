@@ -7,7 +7,8 @@ package com.gulibrary.app;
 enum OpeningClip {
     DEFAULT(R.raw.opening, R.drawable.opening_first, R.drawable.opening_last),
     HALLOWEEN(R.raw.opening_halloween, R.drawable.opening_halloween_first, R.drawable.opening_halloween_last),
-    NOEL(R.raw.opening_noel, R.drawable.opening_noel_first, R.drawable.opening_noel_last);
+    NOEL(R.raw.opening_noel, R.drawable.opening_noel_first, R.drawable.opening_noel_last),
+    TET(R.raw.opening_tet, R.drawable.opening_tet_first, R.drawable.opening_tet_last);
 
     /** The clip, its first frame (shown while the decoder starts) and its last (held, then faded). */
     final int video;
@@ -24,9 +25,15 @@ enum OpeningClip {
      * month is 1 to 12. Halloween: 24 to 31 October, the week leading up to the 31st. Noel: from the
      * day after Halloween to the end of December (Gú wanted the Christmas mood that early).
      */
-    static OpeningClip forDate(int month, int day) {
+    static OpeningClip forDate(int year, int month, int day) {
+        if (isTet2027(year, month, day)) return TET;
         if (month == 10 && day >= 24) return HALLOWEEN;
         if (month == 11 || month == 12) return NOEL;
         return DEFAULT;
+    }
+
+    private static boolean isTet2027(int year, int month, int day) {
+        if (year == 2026) return month == 12 && day == 31;
+        return year == 2027 && (month == 1 || (month == 2 && day <= 20));
     }
 }

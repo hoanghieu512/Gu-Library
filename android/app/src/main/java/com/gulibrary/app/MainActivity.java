@@ -9,6 +9,7 @@ import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
+import androidx.lifecycle.Lifecycle;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
 
@@ -17,6 +18,7 @@ import java.util.Calendar;
 
 public class MainActivity extends BridgeActivity {
     private OpeningOverlay opening;
+    private final RendererLoss rendererLoss = new RendererLoss();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -32,6 +34,8 @@ public class MainActivity extends BridgeActivity {
         this.bridge.addWebViewListener(new WebViewListener() {
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                boolean appVisible = getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED);
+                if (!rendererLoss.reportAndRebuildNow(appVisible)) return true;
                 // Cờ đọc được từ JS (@capacitor/preferences dùng SharedPreferences "CapacitorStorage").
                 getSharedPreferences("CapacitorStorage", MODE_PRIVATE)
                     .edit().putString("viewer_crash", "1").apply();
@@ -50,7 +54,7 @@ public class MainActivity extends BridgeActivity {
         if (OpeningGate.shouldPlay(savedInstanceState == null, getIntent().getAction(),
                 store.getString(OpeningGate.SWITCH_KEY, null), store.getString(OpeningGate.CRASH_KEY, null), animatorScale)) {
             Calendar today = Calendar.getInstance(); // the phone's local date
-            OpeningClip clip = OpeningClip.forDate(today.get(Calendar.MONTH) + 1, today.get(Calendar.DAY_OF_MONTH));
+            OpeningClip clip = OpeningClip.forDate(today.get(Calendar.YEAR), today.get(Calendar.MONTH) + 1, today.get(Calendar.DAY_OF_MONTH));
             opening = OpeningOverlay.attach(this, clip);
             opening.whenDone(() -> opening = null); // nothing of the clip outlives it
         }
@@ -59,6 +63,12 @@ public class MainActivity extends BridgeActivity {
     /** The opening clip's layer, or null when it did not play. */
     OpeningOverlay opening() {
         return opening;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (rendererLoss.takePendingRebuild()) recreate();
     }
 
     @Override
