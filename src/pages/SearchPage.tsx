@@ -15,6 +15,8 @@ import { searchDocs, parseQuery } from '../search/invertedIndex';
 import type { DocSearchResult } from '../search/invertedIndex';
 import { viewerUrl } from '../nav/viewerUrl';
 import DocResultList from '../components/DocResultList';
+import SeasonDecor from '../season/SeasonDecor';
+import { useActiveSeason } from '../season/seasonTheme';
 
 // Màn Tìm: tra toàn văn trong kho (Phase 2, spec §7).
 //
@@ -31,6 +33,7 @@ const PAD = {
   '--padding-top': '12px', '--padding-bottom': '16px',
 } as CSSProperties;
 
+const LANTERN_ROOM = 118;
 const DEBOUNCE_MS = 130;   // batches keystrokes, not waiting on the search — UBS1 v1.41.0: whole words ≤ 37 ms, half-typed "th" 132–144 ms
 const NO_RESULT: DocSearchResult = { total: 0, docs: [] };
 
@@ -81,75 +84,84 @@ export default function SearchPage() {
   // Tài liệu là ảnh scan chưa OCR: KHÔNG có chữ nào để tra. Phải nói ra, không thì Gú gõ chữ
   // mình biết chắc nằm trong tài liệu đó mà không ra gì, lại tưởng search hỏng.
   const imageOnly = ix?.imageOnly ?? 0;
+  const season = useActiveSeason();
+  const showTet = season === 'tet' && phase === 'ready' && !q.trim();
 
   return (
     <IonPage>
       <IonHeader><IonToolbar><IonTitle className="gu-title">Tìm</IonTitle></IonToolbar></IonHeader>
       <IonContent style={PAD}>
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 8, background: 'var(--gu-white)',
-          border: '1px solid var(--gu-grey)', borderRadius: 999, padding: '10px 16px',
-        }}>
-          <IonIcon icon={searchOutline} style={{ color: 'var(--gu-grey)', flex: '0 0 auto' }} />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Tìm trong tài liệu…"
-            aria-label="Tìm trong tài liệu"
-            enterKeyHint="search"
-            autoCorrect="off" autoCapitalize="none" spellCheck={false}
-            style={{
-              flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent',
-              fontSize: 15, color: 'var(--gu-brown-deep)', fontFamily: 'inherit',
-            }}
-          />
-          {q && (
-            <IonIcon
-              icon={closeCircle} onClick={() => setQ('')} role="button" aria-label="Xoá ô tìm"
-              style={{ color: 'var(--gu-grey)', flex: '0 0 auto', cursor: 'pointer', fontSize: 18 }}
-            />
-          )}
-        </div>
-
-        {phase === 'building' && <BuildingState done={progress.done} total={progress.total} />}
-
-        {phase === 'ready' && (
-          <>
+        <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+          <div>
             <div style={{
-              display: 'flex', alignItems: 'center', gap: 6, margin: '10px 2px 4px',
-              fontSize: 12, color: 'var(--gu-grey)', minHeight: 16,
+              position: 'relative', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--gu-white)',
+              border: '1px solid var(--gu-grey)', borderRadius: 999, padding: '10px 16px',
             }}>
-              {refreshing && <IonSpinner name="dots" style={{ width: 18, height: 12 }} />}
-              {refreshing ? 'đang cập nhật chỉ mục…'
-                : q.trim()
-                  ? `${shown.total.toLocaleString('vi-VN')} đoạn · ${shown.docs.length.toLocaleString('vi-VN')} tài liệu`
-                  : `đã đọc ${docCount} tài liệu`
-                    + (imageOnly ? ` · ${imageOnly} tài liệu là ảnh, chưa tra được chữ` : '')}
+              <IonIcon icon={searchOutline} style={{ color: 'var(--gu-grey)', flex: '0 0 auto' }} />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Tìm trong tài liệu…"
+                aria-label="Tìm trong tài liệu"
+                enterKeyHint="search"
+                autoCorrect="off" autoCapitalize="none" spellCheck={false}
+                style={{
+                  flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent',
+                  fontSize: 15, color: 'var(--gu-brown-deep)', fontFamily: 'inherit',
+                }}
+              />
+              {q && (
+                <IonIcon
+                  icon={closeCircle} onClick={() => setQ('')} role="button" aria-label="Xoá ô tìm"
+                  style={{ color: 'var(--gu-grey)', flex: '0 0 auto', cursor: 'pointer', fontSize: 18 }}
+                />
+              )}
+              {showTet && <SeasonDecor slot="searchLanterns" />}
             </div>
 
-            {q.trim() && shown.docs.length === 0 && !refreshing && (
-              <Empty title="Không tìm thấy đoạn nào">
-                Thử bớt chữ, hoặc gõ không dấu cũng được: “to tung” ra “Tố tụng”.
-                {imageOnly > 0 && (
-                  <>
-                    <br />
-                    Lưu ý: {imageOnly} tài liệu trong kho là ảnh chụp/scan nên chưa tra được chữ
-                    bên trong.
-                  </>
+            {phase === 'building' && <BuildingState done={progress.done} total={progress.total} />}
+
+            {phase === 'ready' && (
+              <>
+                <div style={{
+                  display: 'flex', alignItems: 'center', gap: 6, margin: '10px 2px 4px',
+                  fontSize: 12, color: 'var(--gu-grey)', minHeight: 16,
+                  paddingInlineEnd: showTet ? LANTERN_ROOM : undefined,
+                }}>
+                  {refreshing && <IonSpinner name="dots" style={{ width: 18, height: 12 }} />}
+                  {refreshing ? 'đang cập nhật chỉ mục…'
+                    : q.trim()
+                      ? `${shown.total.toLocaleString('vi-VN')} đoạn · ${shown.docs.length.toLocaleString('vi-VN')} tài liệu`
+                      : `đã đọc ${docCount} tài liệu`
+                        + (imageOnly ? ` · ${imageOnly} tài liệu là ảnh, chưa tra được chữ` : '')}
+                </div>
+
+                {q.trim() && shown.docs.length === 0 && !refreshing && (
+                  <Empty title="Không tìm thấy đoạn nào">
+                    Thử bớt chữ, hoặc gõ không dấu cũng được: “to tung” ra “Tố tụng”.
+                    {imageOnly > 0 && (
+                      <>
+                        <br />
+                        Lưu ý: {imageOnly} tài liệu trong kho là ảnh chụp/scan nên chưa tra được chữ
+                        bên trong.
+                      </>
+                    )}
+                  </Empty>
                 )}
-              </Empty>
-            )}
 
-            {!q.trim() && (
-              <Empty title="Gõ để tìm trong toàn bộ kho">
-                Tìm tới từng đoạn, chạm là mở đúng trang. Gõ có dấu hay không dấu đều được.
-              </Empty>
-            )}
+                {!q.trim() && (
+                  <Empty title="Gõ để tìm trong toàn bộ kho">
+                    Tìm tới từng đoạn, chạm là mở đúng trang. Gõ có dấu hay không dấu đều được.
+                  </Empty>
+                )}
 
-            {/* Keyed by the query: a new query starts again at the first page of cards. */}
-            <DocResultList key={q} docs={shown.docs} seq={seq} names={names} onOpenPage={openPage} onOpenAll={openAll} />
-          </>
-        )}
+                {/* Keyed by the query: a new query starts again at the first page of cards. */}
+                <DocResultList key={q} docs={shown.docs} seq={seq} names={names} onOpenPage={openPage} onOpenAll={openAll} />
+              </>
+            )}
+          </div>
+          {showTet && <SeasonDecor slot="searchTable" />}
+        </div>
       </IonContent>
     </IonPage>
   );

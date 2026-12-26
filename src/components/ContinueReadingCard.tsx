@@ -4,12 +4,15 @@ import { useHistory } from 'react-router-dom';
 import type { ReadingItem } from '../reading/store';
 import { encodeUriParam } from '../storage/uriParam';
 import { readingLocator } from '../storage/folderHeader';
+import SeasonDecor from '../season/SeasonDecor';
+import { useActiveSeason } from '../season/seasonTheme';
 
 // Card "Đang đọc dở" — Beat 3b: BÌA DA ĐÓNG GÁY. Màu bìa MIRROR màu gáy môn của tài liệu (nhìn màu
 // biết đang đọc môn nào) — cùng nguồn màu môn (monColor). Tài liệu "Chưa phân loại"/không rõ môn →
 // màu trung tính (NEUTRAL). ≥2 tài liệu đọc dở → các quyển xếp chồng sau ló mép (peekColors).
 // CHỈ reskin lớp trình bày — KHÔNG đụng reading-state.
 const NEUTRAL = '#5a4326'; // da nâu trung tính khi không có màu môn
+const TAG_ROOM = 14;
 
 // Nền da: vân mảnh + sheen dọc (đỉnh sáng → đáy tối) chồng trên màu môn → mặt bìa da thật.
 function leatherBg(base: string): string {
@@ -26,6 +29,7 @@ export default function ContinueReadingCard({ item, color, peekColors = [] }: {
   const pct = item.total > 0 ? Math.round((item.page / item.total) * 100) : 0;
   const base = color ?? NEUTRAL;
   const peeks = peekColors.slice(0, 2);
+  const tagRoom = useActiveSeason() === 'tet' ? TAG_ROOM : undefined;
 
   return (
     <div style={{ position: 'relative', margin: peeks.length ? '12px 0 20px' : '12px 0' }}>
@@ -71,6 +75,7 @@ export default function ContinueReadingCard({ item, color, peekColors = [] }: {
           clipPath: 'polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)',
           boxShadow: '0 2px 3px rgba(0,0,0,.4)',
         }} />
+        <SeasonDecor slot="readingTag" />
 
         {/* Huy hiệu bìa (medallion) khung nhũ vàng + icon sách */}
         <div style={{
@@ -83,8 +88,8 @@ export default function ContinueReadingCard({ item, color, peekColors = [] }: {
         </div>
 
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: 'var(--gu-serif)', fontWeight: 700, fontSize: 17, textShadow: '0 1px 1px rgba(0,0,0,.35)' }}>{item.name}</div>
-          <div style={{ opacity: .82, fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{readingLocator(item.path)}</div>
+          <div style={{ fontFamily: 'var(--gu-serif)', fontWeight: 700, fontSize: 17, textShadow: '0 1px 1px rgba(0,0,0,.35)', paddingInlineEnd: tagRoom }}>{item.name}</div>
+          <div style={{ opacity: .82, fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', paddingInlineEnd: tagRoom }}>{readingLocator(item.path)}</div>
           <div style={{ height: 6, borderRadius: 3, background: 'rgba(0,0,0,.28)', margin: '8px 0 4px' }}>
             <div style={{ width: `${pct}%`, height: '100%', borderRadius: 3, background: '#e7c56e' }} />
           </div>

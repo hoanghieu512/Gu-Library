@@ -85,6 +85,23 @@ describe('SettingsPage: "Trang trí dịp lễ"', () => {
   });
 });
 
+describe('SettingsPage: the Tet envelopes on the holiday row', () => {
+  function Theme() { useSeasonTheme(); return null; }
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('stand in for the icon until the switch goes off', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 1, 6, 10));
+    render(<><Theme /><SettingsPage /></>);
+    const row = await screen.findByRole('button', { name: 'Trang trí dịp lễ: bật' });
+    expect(row.querySelector('[data-decor="settingsEnvelopes"]')).not.toBeNull();
+    expect(row.querySelector('ion-icon')).toBeNull();
+    fireEvent.click(row);
+    await waitFor(() => expect(row.querySelector('[data-decor]')).toBeNull());
+    expect(row.querySelector('ion-icon')).not.toBeNull();
+  });
+});
+
 describe('SettingsPage: "Dựng lại chỉ mục tìm kiếm"', () => {
   it('clears the index of a kho that lists', async () => {
     render(<SettingsPage />);

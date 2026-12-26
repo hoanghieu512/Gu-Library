@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { IonApp, IonRouterOutlet } from '@ionic/react';
 import { IonReactMemoryRouter } from '@ionic/react-router';
 import { createMemoryHistory } from 'history';
@@ -10,6 +10,7 @@ import { invalidateKho } from '../storage/khoSnapshot';
 import HomePage from './HomePage';
 import { prefs } from '../test/fakePreferences';
 import { markHomeReady } from '../opening/homeReady';
+import { useSeasonTheme } from '../season/seasonTheme';
 
 vi.mock('@capacitor/preferences', () => import('../test/fakePreferences'));
 vi.mock('@capacitor/app', () => ({ App: { addListener: async () => ({ remove: () => {} }) } }));
@@ -36,9 +37,12 @@ beforeEach(() => {
   vi.mocked(markHomeReady).mockClear();
 });
 
+function Theme() { useSeasonTheme(); return null; }
+
 function renderHome() {
   render(
     <IonApp>
+      <Theme />
       <IonReactMemoryRouter history={createMemoryHistory({ initialEntries: ['/home'] })}>
         <IonRouterOutlet>
           <Route exact path="/home" component={HomePage} />
@@ -77,5 +81,38 @@ describe('HomePage: tells the opening doors it has drawn', () => {
     prefs.delete('saf_root_uri');
     renderHome();
     await waitFor(() => expect(markHomeReady).toHaveBeenCalled());
+  });
+});
+
+describe('HomePage: the Tet branch over the shelf', () => {
+  const branch = () => document.querySelector('[data-decor="shelfBranch"]');
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 1, 6, 10));
+  });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('lies on a shelf that has a subject', async () => {
+    renderHome();
+    await waitFor(() => expect(branch()).not.toBeNull());
+    expect(branch()!.parentElement).toContainElement(screen.getByText('Môn học'));
+  });
+
+  it('is not there without a subject', async () => {
+    kho = fakeKho();
+    Object.assign(SafNative, kho.saf);
+    kho.mkdir('_inbox');
+    renderHome();
+    expect(await screen.findByText('Chưa có môn nào trong kho.')).toBeInTheDocument();
+    expect(branch()).toBeNull();
+  });
+
+  it('is not there while Android hides the kho', async () => {
+    kho.state.hideAll = true;
+    kho.state.rejectHidden = true;
+    renderHome();
+    expect(await screen.findByText(/Khởi động lại máy/)).toBeInTheDocument();
+    expect(branch()).toBeNull();
   });
 });

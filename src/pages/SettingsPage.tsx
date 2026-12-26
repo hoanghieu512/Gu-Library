@@ -22,6 +22,8 @@ import { useGuToast } from '../lib/useGuToast';
 import { SYNC_MAP } from '../sync/syncLabels';
 import { getOpeningEnabled, setOpeningEnabled } from '../opening/openingPref';
 import { getHolidayEnabled, setHolidayEnabled } from '../season/holidayPref';
+import SeasonDecor from '../season/SeasonDecor';
+import { useActiveSeason } from '../season/seasonTheme';
 
 // Settings: every item is a paper card (`SettingsRow`). Only the LOOK is shared: every behaviour
 // (pick the folder, open the Sync/Perf modals, change the Viewer font size) stays here.
@@ -62,6 +64,7 @@ export default function SettingsPage() {
     setHolidayEnabled(next).catch(() => setHolidayOn(!next));
   };
 
+  const season = useActiveSeason();
   const chevron = <Chevron />;
 
   return (
@@ -115,7 +118,8 @@ export default function SettingsPage() {
         />
 
         <Row
-          icon={giftOutline} title="Trang trí dịp lễ" hint="Đồ trang trí và clip mở app theo dịp lễ"
+          icon={giftOutline} art={season === 'tet' ? <SeasonDecor slot="settingsEnvelopes" /> : undefined}
+          title="Trang trí dịp lễ" hint="Đồ trang trí và clip mở app theo dịp lễ"
           onClick={toggleHoliday}
           ariaLabel={holidayOn === null ? 'Trang trí dịp lễ' : `Trang trí dịp lễ: ${holidayOn ? 'bật' : 'tắt'}`}
           trailing={<IonToggle checked={holidayOn === true} aria-hidden style={{ pointerEvents: 'none' }} />}

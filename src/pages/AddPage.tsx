@@ -7,6 +7,7 @@ import { addCircleOutline, shareOutline, documentTextOutline } from 'ionicons/ic
 import { Saf } from '../plugins/saf';
 import type { SharedFile } from '../plugins/shareTarget';
 import ImportDestinationFlow from '../import/ImportDestinationFlow';
+import SeasonDecor from '../season/SeasonDecor';
 
 // Đường nhập dự phòng (spec 5.3): chọn file từ máy → sheet chọn đích v1.3.0 → copy `_inbox/`.
 // B3: CHỈ áp da (header serif + thẻ giấy + nút nâu). Đường đi của file, quy tắc đặt tên và
@@ -42,7 +43,7 @@ export default function AddPage() {
               Nhập tài liệu vào kho
             </div>
             <p style={{ color: 'var(--gu-grey)', fontSize: 13.5, margin: '4px 0 0', lineHeight: 1.5 }}>
-              Chọn file từ máy (PDF / Word / PowerPoint), rồi chọn môn — thư mục đích.
+              Chọn file từ máy (PDF / Word / PowerPoint), rồi chọn môn và thư mục để lưu.
             </p>
           </div>
         </div>
@@ -64,6 +65,8 @@ export default function AddPage() {
           <IonIcon icon={shareOutline} style={{ fontSize: 15 }} />
           Hoặc chia sẻ file từ app khác sang Gú's Library
         </div>
+
+        <SeasonDecor slot="addPanda" />
 
         <ImportDestinationFlow batch={batch} onClear={() => setBatch([])} onAddMore={pickFiles} />
       </IonContent>
