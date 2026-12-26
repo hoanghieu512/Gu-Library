@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
@@ -36,6 +36,7 @@ export default function SettingsPage() {
   // null until read; a read error shows off, since the doors do not play then either.
   const [openingOn, setOpeningOn] = useState<boolean | null>(null);
   const [holidayOn, setHolidayOn] = useState<boolean | null>(null);
+  const lastHolidayTap = useRef(0);
   // Trạng thái đồng bộ: dùng LẠI hook + bộ nhãn của SyncPill (cùng nguồn với đèn ở Home).
   const { light } = useSyncStatus();
   const sync = SYNC_MAP[light];
@@ -60,8 +61,12 @@ export default function SettingsPage() {
   const toggleHoliday = () => {
     if (holidayOn === null) return;
     const next = !holidayOn;
+    const tap = ++lastHolidayTap.current;
     setHolidayOn(next);
-    setHolidayEnabled(next).catch(() => setHolidayOn(!next));
+    setHolidayEnabled(next).catch(async () => {
+      const stored = await getHolidayEnabled().catch(() => false);
+      if (tap === lastHolidayTap.current) setHolidayOn(stored);
+    });
   };
 
   const season = useActiveSeason();

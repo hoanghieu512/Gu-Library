@@ -1,5 +1,6 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { Preferences } from '@capacitor/preferences';
 import { SafNative } from '../plugins/safNative';
 import { fakeKho, ROOT, type FakeKho } from '../test/fakeSaf';
 import { invalidateKho } from '../storage/khoSnapshot';
@@ -58,16 +59,18 @@ describe('SettingsPage: "Trang trí dịp lễ"', () => {
 
   it('shows on by default and turns off on tap', async () => {
     render(<SettingsPage />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Trang trí dịp lễ: bật' }));
-    await screen.findByRole('button', { name: 'Trang trí dịp lễ: tắt' });
+    const row = await screen.findByLabelText('Trang trí dịp lễ: bật');
+    expect(row).toHaveAttribute('role', 'button');
+    fireEvent.click(row);
+    await screen.findByLabelText('Trang trí dịp lễ: tắt');
     expect(prefs.get('holiday_decor')).toBe('off');
   });
 
   it('shows off when stored off, and back on after a tap', async () => {
     prefs.set('holiday_decor', 'off');
     render(<SettingsPage />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Trang trí dịp lễ: tắt' }));
-    await screen.findByRole('button', { name: 'Trang trí dịp lễ: bật' });
+    fireEvent.click(await screen.findByLabelText('Trang trí dịp lễ: tắt'));
+    await screen.findByLabelText('Trang trí dịp lễ: bật');
     expect(prefs.has('holiday_decor')).toBe(false);
   });
 
@@ -80,8 +83,40 @@ describe('SettingsPage: "Trang trí dịp lễ"', () => {
     }
     render(<><Probe /><SettingsPage /></>);
     expect(screen.getByTestId('season').textContent).toBe('tet');
-    fireEvent.click(await screen.findByRole('button', { name: 'Trang trí dịp lễ: bật' }));
+    fireEvent.click(await screen.findByLabelText('Trang trí dịp lễ: bật'));
     await waitFor(() => expect(screen.getByTestId('season').textContent).toBe('none'));
+  });
+});
+
+describe('SettingsPage: a holiday switch that will not save', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  const holidayRow = () => screen.getByLabelText(/^Trang trí dịp lễ/);
+
+  it.each([1, 2, 3])('shows the stored value after %i quick taps that all fail', async (taps) => {
+    const failed = () => Promise.reject(new Error('disk full'));
+    const set = vi.spyOn(Preferences, 'set').mockImplementation(failed);
+    const remove = vi.spyOn(Preferences, 'remove').mockImplementation(failed);
+    render(<SettingsPage />);
+    await screen.findByLabelText('Trang trí dịp lễ: bật');
+    for (let i = 0; i < taps; i++) fireEvent.click(holidayRow());
+    const writes = [...set.mock.calls, ...remove.mock.calls].filter(([o]) => o.key === 'holiday_decor');
+    expect(writes).toHaveLength(taps);
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(prefs.has('holiday_decor')).toBe(false);
+    expect(holidayRow()).toHaveAttribute('aria-label', 'Trang trí dịp lễ: bật');
+  });
+
+  it('keeps the last tap when only an earlier one fails', async () => {
+    render(<SettingsPage />);
+    await screen.findByLabelText('Trang trí dịp lễ: bật');
+    vi.spyOn(Preferences, 'set').mockImplementationOnce(
+      () => new Promise((_, reject) => { setTimeout(() => reject(new Error('disk full')), 5); }),
+    );
+    for (let i = 0; i < 3; i++) fireEvent.click(holidayRow());
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    expect(prefs.get('holiday_decor')).toBe('off');
+    expect(holidayRow()).toHaveAttribute('aria-label', 'Trang trí dịp lễ: tắt');
   });
 });
 
@@ -93,7 +128,7 @@ describe('SettingsPage: the Tet envelopes on the holiday row', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2027, 1, 6, 10));
     render(<><Theme /><SettingsPage /></>);
-    const row = await screen.findByRole('button', { name: 'Trang trí dịp lễ: bật' });
+    const row = await screen.findByLabelText('Trang trí dịp lễ: bật');
     expect(row.querySelector('[data-decor="settingsEnvelopes"]')).not.toBeNull();
     expect(row.querySelector('ion-icon')).toBeNull();
     fireEvent.click(row);
