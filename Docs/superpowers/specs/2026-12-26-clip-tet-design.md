@@ -1,6 +1,6 @@
 # Clip mở app dịp Tết 2027: panda xông đất
 
-Trạng thái: chờ huynh duyệt (26/12/2026). Nối tiếp `2026-10-25-mo-cua-video-design.md`, phần clip theo dịp lễ.
+Trạng thái: huynh duyệt 26/12/2026, ra ở 1.47.0. Nối tiếp `2026-10-25-mo-cua-video-design.md`, phần clip theo dịp lễ.
 
 ## Mục đích
 

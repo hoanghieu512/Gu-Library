@@ -2,6 +2,16 @@
 
 Theo [Semantic Versioning](https://semver.org/). Mỗi milestone Phase 1 = một minor; polish/sửa lỗi = patch.
 
+## [1.47.0] (2026-12-26): Clip mở app dịp Tết 2027
+### Added
+- **Clip Tết, phát từ 31/12/2026 tới hết 20/2/2027:** panda xông đất, mặc áo dài gấm đỏ, khăn đóng đội trên bộ tóc giả, ôm xấp bao lì xì, vẫy cành mai cho hai cánh cửa tự mở vào thư viện có cây mai, lồng đèn đỏ, bánh chưng, dưa hấu và dê gốm (năm Đinh Mùi). Làm bằng Grok Imagine hai bước như clip Noel; cắt về 4,20 s (1,6 · 1,4 · 1,4 lần), 1,52 MB.
+### Changed
+- `OpeningClip.forDate` nhận thêm năm: Tết theo âm lịch nên khoảng ngày gắn với năm 2027. Riêng năm 2026 clip Noel dừng sau 30/12; các năm khác vẫn tới hết 31/12.
+- `scripts/make-opening-video.sh` thêm lựa chọn `tet`.
+### Notes
+- APK 12 637 043 B, hơn 1.46.0 khoảng 1,75 MB.
+- Kiểm (hai máy để ngày 26/12): APK cài đè UBS1 và Redmi Note 9S, mở bằng `monkey`, bảng "Có gì mới" hiện mục 1.47.0 và clip Noel chạy trên cả hai (UBS1 ở lần mở thứ hai: lần đầu có cờ sự cố cũ nên app bỏ qua clip, đúng luật). Clip Tết chưa phát trên máy vì chưa tới 31/12: kiểm bằng JUnit và xem thẳng file. e2e 10/10 trên UBS1, 4 ph 54 s.
+
 ## [1.46.0] (2026-11-01): Clip mở app mùa Noel
 ### Added
 - **Clip Noel, phát từ 1/11 tới hết 31/12** (Gú muốn có không khí Noel ngay sau Halloween): panda hoá ông già Noel (mũ Noel đội trên bộ tóc giả, áo đỏ viền trắng, thắt lưng đen, không râu để lộ mặt), rung chuông vàng cho lấp lánh và bông tuyết bay ra, hai cánh cửa tự mở trên bản lề vào thư viện có cây thông đèn sao, quà, dây kim tuyến, tuyết rơi ngoài cửa sổ; quay lại vẫy chuông, tay ôm hộp quà. Làm bằng Grok Imagine hai bước như clip Halloween, đạt ngay lượt đầu; cắt về 4,20 s (1,5 · 1,45 · 1,4 lần), 2,08 MB.
