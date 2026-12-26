@@ -482,14 +482,20 @@ Obsidian. File này dành cho huynh (và cả hai CC khi cần dựng lại) —
 - **v1.47.0: clip mở app dịp Tết 2027 (26/12).** Nhánh `feat/tet-clip` rồi `release/1.47.0`.
   `OpeningClip.TET` phát từ 31/12/2026 tới hết 20/2/2027 (panda xông đất); `forDate` nhận thêm năm
   vì Tết theo âm lịch. Riêng năm 2026 clip Noel dừng sau 30/12.
-  - **Verify:** vitest 520/520, JUnit 40/40 (`OpeningClip` 9), lint 0 lỗi, tsc. Hai máy test để ngày
-    26/12. APK release 1.47.0 sha1 `7baa492…` (12 637 043 B, hơn 1.46.0 khoảng 1,75 MB, cất ở
-    `releases/`) cài đè trên UBS1 + Redmi Note 9S, mở bằng `monkey`: bảng "Có gì mới" hiện mục
-    1.47.0 trên **cả hai**. Clip Noel chạy ngay lần mở đầu trên Redmi; trên UBS1 lần đầu hiện hộp
-    "Tài liệu quá nặng" và bỏ qua clip vì còn cờ `viewer_crash` từ trước khi cài, lần hai chạy bình
-    thường. Clip Tết **chưa phát trên máy** (chưa tới 31/12, không đổi ngày máy): kiểm bằng JUnit và
-    xem thẳng file. Không đo lại thời gian mở app.
-    **e2e 10/10 · 4 ph 54 s · app v1.47.0 (UBS1).**
+  - **Verify:** vitest 520/520, JUnit 44/44 (`OpeningClip` 9, `RendererLoss` 4), lint 0 lỗi, tsc.
+    Hai máy test để ngày 26/12. APK release 1.47.0 sha1 `0a9eb17…` (12 637 511 B, hơn 1.46.0 khoảng
+    1,75 MB, cất ở `releases/`; bản build đầu `7baa492` chưa có bản sửa dưới đây, đã thay, chưa từng
+    lên máy Gú) cài đè trên UBS1 + Redmi Note 9S: clip Noel chạy và bảng "Có gì mới" hiện mục 1.47.0
+    trên **cả hai** (UBS1 xem bảng ở bản build đầu, cùng câu chữ). Clip Tết **chưa phát trên máy**
+    (chưa tới 31/12, không đổi ngày máy): kiểm bằng JUnit và xem thẳng file. Không đo lại thời gian
+    mở app.
+    **e2e 10/10 · 5 ph 6 s · app v1.47.0 (UBS1).**
+  - **Sửa báo nhầm "Tài liệu quá nặng":** lộ ra khi nghiệm thu bản build đầu trên UBS1 (lần mở đầu
+    báo nhầm và mất clip). Android dọn renderer lúc app ở nền, app bật cờ `viewer_crash` và dựng lại
+    ngay, rồi lại bị dọn. Giờ mất ở nền thì im lặng, quay lại app mới dựng lại (`RendererLoss`).
+    Kiểm trên UBS1 bằng `adb shell am crash <pid renderer>`: quay lại app, mở lạnh, share file vào
+    sau khi mất ở nền, và mất khi đang trên màn (vẫn báo); Redmi kiểm ca quay lại app. Chưa kiểm với
+    PDF nặng thật và chưa chờ Android tự dọn.
   - **Nguồn clip Tết:** Grok Imagine trong Grok chat, hai bước như clip Noel, huynh duyệt 26/12.
     Bước 1 (sửa ảnh, tải lên khung đầu clip mặc định, 720 × 1280), prompt soạn sẵn: "Edit this image
     and keep everything else exactly the same: the panda's pose, position, size and face, the wooden
@@ -524,9 +530,7 @@ Obsidian. File này dành cho huynh (và cả hai CC khi cần dựng lại) —
     envelopes, no firecrackers, no extra characters." Ra 704 × 1280, 24 hình/giây, 6,04 s, có tiếng
     (bỏ khi cắt), không có chữ. Cắt bằng `scripts/make-opening-video.sh <nguồn> tet` (tới 1,25 s tua
     1,6 lần, phần còn lại 1,4 lần, 4,20 s, 1,52 MB). Clip gốc KHÔNG commit.
-  - **Để lại:** cờ `viewer_crash` bật cả khi hệ thống dọn renderer lúc app ở nền, nên app báo nhầm
-    "Tài liệu quá nặng" và bỏ qua clip (ghi ở `Docs/claude/lessons.md`). UBS1 ghi "Chưa thấy
-    Atomman" lúc kiểm, Redmi "Đã đồng bộ"; chưa tìm nguyên nhân.
+  - **Để lại:** UBS1 ghi "Chưa thấy Atomman" lúc kiểm, Redmi "Đã đồng bộ"; chưa tìm nguyên nhân.
 - **v1.46.0: clip mở app mùa Noel (1/11).** Nhánh `feat/noel-clip` rồi `release/1.46.0`.
   `OpeningClip.NOEL` phát từ 1/11 tới hết 31/12, nhân vật ông già Noel. Ban đầu định phát từ 1/12
   cho thành bất ngờ; huynh đổi ý cùng ngày vì Gú muốn có không khí Noel ngay sau Halloween, nên ghi

@@ -8,9 +8,11 @@ Theo [Semantic Versioning](https://semver.org/). Mỗi milestone Phase 1 = một
 ### Changed
 - `OpeningClip.forDate` nhận thêm năm: Tết theo âm lịch nên khoảng ngày gắn với năm 2027. Riêng năm 2026 clip Noel dừng sau 30/12; các năm khác vẫn tới hết 31/12.
 - `scripts/make-opening-video.sh` thêm lựa chọn `tet`.
+### Fixed
+- Android dọn tiến trình vẽ của WebView lúc app ở nền thì app không còn báo nhầm "Tài liệu quá nặng", không bỏ qua clip mở app, và không dựng lại liên tục ở nền; quay lại app thì mới dựng lại. Mất tiến trình khi đang trên màn vẫn phục hồi và báo như cũ. Luật ở `RendererLoss` (Java thuần, 4 JUnit).
 ### Notes
-- APK 12 637 043 B, hơn 1.46.0 khoảng 1,75 MB.
-- Kiểm (hai máy để ngày 26/12): APK cài đè UBS1 và Redmi Note 9S, mở bằng `monkey`, bảng "Có gì mới" hiện mục 1.47.0 và clip Noel chạy trên cả hai (UBS1 ở lần mở thứ hai: lần đầu có cờ sự cố cũ nên app bỏ qua clip, đúng luật). Clip Tết chưa phát trên máy vì chưa tới 31/12: kiểm bằng JUnit và xem thẳng file. e2e 10/10 trên UBS1, 4 ph 54 s.
+- APK 12 637 511 B, hơn 1.46.0 khoảng 1,75 MB.
+- Kiểm (hai máy để ngày 26/12): APK cài đè UBS1 và Redmi Note 9S, clip Noel chạy và bảng "Có gì mới" hiện mục 1.47.0 trên cả hai (UBS1 xem bảng ở bản build đầu, cùng câu chữ). Lỗi báo nhầm tái hiện trên UBS1 bằng `adb shell am crash` rồi hết ở bản sửa; ca ở nền kiểm thêm trên Redmi. Clip Tết chưa phát trên máy vì chưa tới 31/12: kiểm bằng JUnit và xem thẳng file. e2e 10/10 trên UBS1, 5 ph 6 s.
 
 ## [1.46.0] (2026-11-01): Clip mở app mùa Noel
 ### Added
