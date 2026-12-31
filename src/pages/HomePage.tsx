@@ -11,6 +11,7 @@ import SyncPill from '../components/SyncPill';
 import SearchShortcut from '../components/SearchShortcut';
 import ContinueReadingCard from '../components/ContinueReadingCard';
 import MonShelf from '../components/MonShelf';
+import SeasonDecor from '../season/SeasonDecor';
 import ReadingListSheet from '../reading/ReadingListSheet';
 import CreateFolderModal from '../components/CreateFolderModal';
 import RenameModal from '../components/RenameModal';
@@ -211,11 +212,12 @@ export default function HomePage() {
 
         {hasRoot && !khoHidden && (
           <>
-            <div style={{ display: 'flex', alignItems: 'center', marginTop: 16 }}>
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', marginTop: 16 }}>
               <h2 className="gu-title" style={{ fontSize: 18, margin: 0, paddingInlineStart: 16, flex: 1 }}>Môn học</h2>
               <IonButton fill="clear" onClick={() => setCreateMonOpen(true)} aria-label="Tạo môn mới">
                 <IonIcon icon={add} />
               </IonButton>
+              {mons.length > 0 && <SeasonDecor slot="shelfBranch" />}
             </div>
             {mons.length === 0
               ? <p style={{ color: 'var(--gu-grey)' }}>Chưa có môn nào trong kho.</p>

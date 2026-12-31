@@ -8,6 +8,7 @@ import { clearIndex, loadIndex, refreshIndex } from '../search/store';
 import { HOLD_MS } from '../search/indexHold';
 import { indexDoc, mergeShards } from '../search/invertedIndex';
 import SearchPage from './SearchPage';
+import { useSeasonTheme } from '../season/seasonTheme';
 
 // In jsdom Ionic does not fire useIonViewDidLeave when another page is pushed (only late, on the way
 // back), so the test fires the page's lifecycle and the app's pause/resume itself. That Ionic and
@@ -142,5 +143,45 @@ describe('SearchPage: releasing the index', () => {
     act(() => life.enter());
     expect(await screen.findByText('Đang đọc kho lần đầu nha dợ iu')).toBeInTheDocument();
     expect(vi.mocked(refreshIndex).mock.lastCall).toEqual([undefined, expect.any(Function)]);
+  });
+});
+
+describe('SearchPage: the Tet lanterns and table', () => {
+  function Theme() { useSeasonTheme(); return null; }
+  const decor = () => [...document.querySelectorAll<HTMLElement>('[data-decor]')].map((el) => el.dataset.decor);
+
+  function renderDuringTet() {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 1, 6, 10));
+    render(<IonApp><Theme /><SearchPage /></IonApp>);
+  }
+
+  it('shows them over an empty field, clear of the status line, and drops them at the first letter', async () => {
+    renderDuringTet();
+    const status = await screen.findByText(/đã đọc 1 tài liệu/);
+    expect(decor()).toEqual(['searchLanterns', 'searchTable']);
+    expect(status.style.paddingInlineEnd).toBe('118px');
+    expect(status.style.height).toBe('16px');
+    const field = screen.getByLabelText('Tìm trong tài liệu');
+    fireEvent.change(field, { target: { value: 'đ' } });
+    expect(decor()).toEqual([]);
+    expect(status.style.paddingInlineEnd).toBe('');
+    expect(status.style.height).toBe('');
+    expect(screen.getByLabelText('Tìm trong tài liệu')).toBe(field);
+  });
+
+  it('waits for the index to be built', async () => {
+    vi.mocked(loadIndex).mockImplementation(async () => null);
+    vi.mocked(refreshIndex).mockImplementation(() => new Promise(() => {}));
+    renderDuringTet();
+    expect(await screen.findByText(/Đang đọc kho lần đầu/)).toBeInTheDocument();
+    expect(decor()).toEqual([]);
+  });
+
+  it('is the ordinary page out of season', async () => {
+    render(<IonApp><SearchPage /></IonApp>);
+    const status = await screen.findByText(/đã đọc 1 tài liệu/);
+    expect(decor()).toEqual([]);
+    expect(status.style.paddingInlineEnd).toBe('');
   });
 });
