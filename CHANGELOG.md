@@ -2,6 +2,14 @@
 
 Theo [Semantic Versioning](https://semver.org/). Mỗi milestone Phase 1 = một minor; polish/sửa lỗi = patch.
 
+## [1.48.0] (2027-01-01): Theme Tết 2027
+### Added
+- **Theme Tết, hiện từ 31/12/2026 tới hết 20/2/2027:** cành mai mọc từ sau nóc kệ và miếng "Tết" trên thẻ đọc dở ở Trang chủ; đèn lồng, chồng sách và khay trà ở màn Tìm (chỉ khi ô tìm trống); panda áo dài ôm sách và câu đối ở màn Thêm; bao lì xì ở Cài đặt. Trên kệ, món Tết chỉ đứng ở khoảng trống cuối tầng (cảnh lớn 165 px, dưa 70 px, pháo và dê 45 px), kệ kín thì không bày. Mọi mảnh ẩn với TalkBack và không nhận chạm; màn thấp hơn 600 px thì ẩn các mảnh lớn.
+- Công tắc **"Trang trí dịp lễ"** trong Cài đặt, mặc định bật: tắt cả đồ trang trí lẫn clip mở app dịp lễ (clip đổi từ lần mở lạnh kế tiếp). Ghi lỗi thì hàng công tắc hiện lại giá trị đang lưu.
+### Changed
+- Lịch dịp lễ dùng chung bộ ca `src/season/season-cases.txt` cho vitest và JUnit, để app và clip không lệch ngày nhau.
+- Màn Thêm: câu hướng dẫn đổi thành "rồi chọn môn và thư mục để lưu."
+
 ## [1.47.0] (2026-12-26): Clip mở app dịp Tết 2027
 ### Added
 - **Clip Tết, phát từ 31/12/2026 tới hết 20/2/2027:** panda xông đất, mặc áo dài gấm đỏ, khăn đóng đội trên bộ tóc giả, ôm xấp bao lì xì, vẫy cành mai cho hai cánh cửa tự mở vào thư viện có cây mai, lồng đèn đỏ, bánh chưng, dưa hấu và dê gốm (năm Đinh Mùi). Làm bằng Grok Imagine hai bước như clip Noel; cắt về 4,20 s (1,6 · 1,4 · 1,4 lần), 1,52 MB.
