@@ -5,8 +5,9 @@ Obsidian. File này dành cho huynh (và cả hai CC khi cần dựng lại) —
 
 - **App** *(Mac ghi dòng này)*: **Prod (máy Gú) = v1.47.0** (huynh báo đã cài, 2027-01-01, không
   ghi ngày cài cụ thể; APK `0a9eb17`; clip Tết đã chạy trên máy Gú) ·
-  **main = v1.47.0** (tag `v1.47.0`, merge `e17f878`: clip mở app Tết phát 31/12/2026 tới hết
-  20/2/2027, hết báo nhầm "Tài liệu quá nặng" khi app ở nền) · cập nhật 2027-01-01
+  **main = v1.48.0** (tag `v1.48.0`, merge `3dfa313`: theme Tết 2027 tới hết 20/2/2027 và công
+  tắc "Trang trí dịp lễ"; APK nghiệm thu `d04cd8b` ở `releases/`, chưa lên máy Gú) ·
+  cập nhật 2027-01-01
 
 - **Worker** *(Atomman ghi dòng này)*: v0.20.2 (OCR trang ảnh: QA + Prod đã bật, tồn đã xong) · cập nhật 2026-10-08
 
