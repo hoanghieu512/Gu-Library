@@ -3,10 +3,10 @@
 ***Bản hợp nhất** — nguồn chân lý duy nhất, phải khớp về cả repo app, repo worker lẫn
 Obsidian. File này dành cho huynh (và cả hai CC khi cần dựng lại) — không phải tài liệu cho Gú.*
 
-- **App** *(Mac ghi dòng này)*: **Prod (máy Gú) = v1.45.0** (cài trước 2026-10-31, APK `bad976c`) ·
+- **App** *(Mac ghi dòng này)*: **Prod (máy Gú) = v1.47.0** (huynh báo đã cài, 2027-01-01, không
+  ghi ngày cài cụ thể; APK `0a9eb17`; clip Tết đã chạy trên máy Gú) ·
   **main = v1.47.0** (tag `v1.47.0`, merge `e17f878`: clip mở app Tết phát 31/12/2026 tới hết
-  20/2/2027, hết báo nhầm "Tài liệu quá nặng" khi app ở nền; APK nghiệm thu `0a9eb17` ở
-  `releases/`, chưa lên máy Gú) · cập nhật 2026-12-26
+  20/2/2027, hết báo nhầm "Tài liệu quá nặng" khi app ở nền) · cập nhật 2027-01-01
 
 - **Worker** *(Atomman ghi dòng này)*: v0.20.2 (OCR trang ảnh: QA + Prod đã bật, tồn đã xong) · cập nhật 2026-10-08
 
