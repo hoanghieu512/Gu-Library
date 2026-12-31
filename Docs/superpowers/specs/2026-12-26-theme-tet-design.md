@@ -29,7 +29,7 @@ Số đo là CSS px ở bề rộng màn 360, lấy từ mockup v2.
 
 ### Trang chủ
 
-- **Cành mai:** nằm trên nóc kệ, giữa chữ "Môn học" và nút +, rộng tối đa 150. Chỉ hiện khi có kệ (có ít nhất một môn, kho đọc được). Đáy cành không xuống quá 7 px dưới mép trên khung tủ, để không che nơ báo số file chờ ở đầu gáy sách; vướng thì thu nhỏ cành.
+- **Cành mai:** mọc từ sau nóc kệ, giữa chữ "Môn học" và nút +, rộng 150, xoay 14 độ. Gốc cành nằm dưới mép trên khung tủ và bị cắt đúng ở mép đó, nên không che nơ báo số file chờ ở đầu gáy sách. Chỉ hiện khi có kệ (có ít nhất một môn, kho đọc được). Sửa ngày 1/1/2027: bản đầu đặt cành trọn trên nóc kệ, gốc cụt giữa khoảng trống nên trông lơ lửng.
 - **Miếng "Tết":** 26 px, treo ở đuôi ruy băng đỏ của thẻ "Đang đọc dở". Miếng này lấn khoảng 12 px vào vùng chữ, nên khi có nó thì tên tài liệu và dòng vị trí chừa thêm 14 px bên phải. Tên dài có thể xuống dòng sớm hơn ngày thường.
 - **Đồ trên kệ:** theo luật nhường chỗ ở mục 4.
 

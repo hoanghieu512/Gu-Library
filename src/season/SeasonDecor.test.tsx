@@ -39,3 +39,17 @@ describe.each(SEASON_DECOR_SLOTS)('SeasonDecor %s', (slot) => {
     expect(root.textContent).toBe('');
   });
 });
+
+describe('SeasonDecor shelfBranch', () => {
+  it('grows from behind the bookcase: the cut end sits below its top edge and is clipped there', () => {
+    vi.setSystemTime(new Date(2027, 1, 6, 10));
+    const { container } = render(<><Theme /><SeasonDecor slot="shelfBranch" /></>);
+    const box = container.firstElementChild as HTMLElement;
+    const img = box.querySelector('img') as HTMLElement;
+    expect(box.style.bottom).toBe('-4px');
+    expect(box.style.clipPath).toMatch(/^inset\(-\d+px -\d+px 0(px)?\)$/);
+    const drop = Number(/translateY\((\d+)px\)/.exec(img.style.transform)?.[1]);
+    const cutEndAboveBoxBottom = 150 * (201 / 450) * (1 - 0.67);
+    expect(drop).toBeGreaterThan(cutEndAboveBoxBottom + 5);
+  });
+});

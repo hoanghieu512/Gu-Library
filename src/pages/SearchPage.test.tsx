@@ -161,10 +161,12 @@ describe('SearchPage: the Tet lanterns and table', () => {
     const status = await screen.findByText(/đã đọc 1 tài liệu/);
     expect(decor()).toEqual(['searchLanterns', 'searchTable']);
     expect(status.style.paddingInlineEnd).toBe('118px');
+    expect(status.style.height).toBe('16px');
     const field = screen.getByLabelText('Tìm trong tài liệu');
     fireEvent.change(field, { target: { value: 'đ' } });
     expect(decor()).toEqual([]);
     expect(status.style.paddingInlineEnd).toBe('');
+    expect(status.style.height).toBe('');
     expect(screen.getByLabelText('Tìm trong tài liệu')).toBe(field);
   });
 

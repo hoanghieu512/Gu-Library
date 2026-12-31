@@ -34,6 +34,7 @@ const PAD = {
 } as CSSProperties;
 
 const LANTERN_ROOM = 118;
+const STATUS_LINE_H = 16;
 const DEBOUNCE_MS = 130;   // batches keystrokes, not waiting on the search — UBS1 v1.41.0: whole words ≤ 37 ms, half-typed "th" 132–144 ms
 const NO_RESULT: DocSearchResult = { total: 0, docs: [] };
 
@@ -124,9 +125,10 @@ export default function SearchPage() {
             {phase === 'ready' && (
               <>
                 <div style={{
-                  display: 'flex', alignItems: 'center', gap: 6, margin: '10px 2px 4px',
-                  fontSize: 12, color: 'var(--gu-grey)', minHeight: 16,
+                  display: 'flex', alignItems: showTet ? 'flex-start' : 'center', gap: 6, margin: '10px 2px 4px',
+                  fontSize: 12, color: 'var(--gu-grey)', minHeight: STATUS_LINE_H,
                   paddingInlineEnd: showTet ? LANTERN_ROOM : undefined,
+                  height: showTet ? STATUS_LINE_H : undefined,
                 }}>
                   {refreshing && <IonSpinner name="dots" style={{ width: 18, height: 12 }} />}
                   {refreshing ? 'đang cập nhật chỉ mục…'

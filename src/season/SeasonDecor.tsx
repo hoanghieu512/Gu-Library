@@ -24,8 +24,15 @@ interface Piece {
 
 const FILL: CSSProperties = { width: '100%' };
 
+const BRANCH_ROOTED_BEHIND_SHELF: CSSProperties = {
+  width: '100%', transformOrigin: '95.5% 67%', transform: 'translateY(29px) rotate(14deg)',
+};
+
 const TET: Record<SeasonDecorSlot, Piece> = {
-  shelfBranch: { box: { position: 'absolute', right: 60, bottom: -11, width: 150 }, images: [{ src: branch, style: FILL }] },
+  shelfBranch: {
+    box: { position: 'absolute', right: 60, bottom: -4, width: 150, clipPath: 'inset(-60px -20px 0px)' },
+    images: [{ src: branch, style: BRANCH_ROOTED_BEHIND_SHELF }],
+  },
   readingTag: { box: { position: 'absolute', top: 30, right: 56, width: 26, zIndex: 4 }, images: [{ src: tag, style: FILL }] },
   searchLanterns: {
     box: { position: 'absolute', top: '100%', right: 4, display: 'flex', alignItems: 'flex-start', gap: 6 },
