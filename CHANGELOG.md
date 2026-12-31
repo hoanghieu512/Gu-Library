@@ -9,6 +9,9 @@ Theo [Semantic Versioning](https://semver.org/). Mỗi milestone Phase 1 = một
 ### Changed
 - Lịch dịp lễ dùng chung bộ ca `src/season/season-cases.txt` cho vitest và JUnit, để app và clip không lệch ngày nhau.
 - Màn Thêm: câu hướng dẫn đổi thành "rồi chọn môn và thư mục để lưu."
+### Notes
+- APK 13 058 389 B, hơn 1.47.0 khoảng 0,42 MB.
+- Kiểm (ngày 1/1/2027, clip và theme Tết tự hiện): APK cài đè UBS1 và Redmi Note 9S, bảng "Có gì mới" hiện mục 1.48.0 trên cả hai; tắt rồi bật công tắc và mở lạnh thử ở bản build trước cùng ngày. Đo liền nhau trên UBS1, mở lạnh tới Trang chủ gồm clip: 1.47.0 4,53 đến 4,55 s, 1.48.0 4,54 đến 4,59 s; cuộn Trang chủ 0,77% khung giật. e2e 10/10 trên UBS1, 5 ph 1 s.
 
 ## [1.47.0] (2026-12-26): Clip mở app dịp Tết 2027
 ### Added
