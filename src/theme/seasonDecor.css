@@ -1,0 +1,3 @@
+@media (max-height: 599px) {
+  .gu-decor-tall { display: none !important; }
+}

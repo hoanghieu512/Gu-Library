@@ -46,15 +46,16 @@ public class MainActivity extends BridgeActivity {
 
         handleSendIntent(getIntent());
 
-        // Opening clip above the WebView, only on a real cold start (OpeningGate); the date picks which
-        // clip (OpeningClip). The switch and the crash flag live in CapacitorStorage, where
-        // @capacitor/preferences and the listener above write.
+        // Opening clip above the WebView, only on a real cold start (OpeningGate); the date and the
+        // holiday switch pick which clip (OpeningClip). The switches and the crash flag live in
+        // CapacitorStorage, where @capacitor/preferences and the listener above write.
         SharedPreferences store = getSharedPreferences("CapacitorStorage", MODE_PRIVATE);
         float animatorScale = Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
         if (OpeningGate.shouldPlay(savedInstanceState == null, getIntent().getAction(),
                 store.getString(OpeningGate.SWITCH_KEY, null), store.getString(OpeningGate.CRASH_KEY, null), animatorScale)) {
             Calendar today = Calendar.getInstance(); // the phone's local date
-            OpeningClip clip = OpeningClip.forDate(today.get(Calendar.YEAR), today.get(Calendar.MONTH) + 1, today.get(Calendar.DAY_OF_MONTH));
+            OpeningClip clip = OpeningClip.pick(today.get(Calendar.YEAR), today.get(Calendar.MONTH) + 1,
+                    today.get(Calendar.DAY_OF_MONTH), store.getString(OpeningClip.HOLIDAY_KEY, null));
             opening = OpeningOverlay.attach(this, clip);
             opening.whenDone(() -> opening = null); // nothing of the clip outlives it
         }

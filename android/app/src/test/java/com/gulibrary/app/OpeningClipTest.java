@@ -2,6 +2,11 @@ package com.gulibrary.app;
 
 import static org.junit.Assert.assertEquals;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
 import org.junit.Test;
 
 public class OpeningClipTest {
@@ -78,5 +83,49 @@ public class OpeningClipTest {
     public void theDefaultClipOnOtherDays() {
         assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(2026, 1, 1));
         assertEquals(OpeningClip.DEFAULT, OpeningClip.forDate(2026, 9, 30));
+    }
+
+    @Test
+    public void forDateMatchesTheSharedCases() throws IOException {
+        File cases = new File("../../src/season/season-cases.txt");
+        int checked = 0;
+        for (String raw : Files.readAllLines(cases.toPath(), StandardCharsets.UTF_8)) {
+            String line = raw.trim();
+            if (line.isEmpty()) continue;
+            String[] parts = line.split("\\s+");
+            String[] date = parts[0].split("-");
+            assertEquals(line, clipOf(parts[1]), OpeningClip.forDate(
+                    Integer.parseInt(date[0]), Integer.parseInt(date[1]), Integer.parseInt(date[2])));
+            checked++;
+        }
+        assertEquals(16, checked);
+    }
+
+    private static OpeningClip clipOf(String season) {
+        switch (season) {
+            case "halloween": return OpeningClip.HALLOWEEN;
+            case "noel": return OpeningClip.NOEL;
+            case "tet": return OpeningClip.TET;
+            case "none": return OpeningClip.DEFAULT;
+            default: throw new IllegalArgumentException("unknown season " + season);
+        }
+    }
+
+    @Test
+    public void theHolidaySwitchOffAlwaysPicksTheDefaultClip() {
+        assertEquals(OpeningClip.DEFAULT, OpeningClip.pick(2027, 2, 6, "off"));
+        assertEquals(OpeningClip.DEFAULT, OpeningClip.pick(2026, 12, 24, "off"));
+    }
+
+    @Test
+    public void theHolidaySwitchOnOrUnsetFollowsTheDate() {
+        assertEquals(OpeningClip.TET, OpeningClip.pick(2027, 2, 6, null));
+        assertEquals(OpeningClip.NOEL, OpeningClip.pick(2026, 12, 24, null));
+        assertEquals(OpeningClip.DEFAULT, OpeningClip.pick(2027, 3, 1, null));
+    }
+
+    @Test
+    public void holidayKeyMatchesTheJsSwitch() {
+        assertEquals("holiday_decor", OpeningClip.HOLIDAY_KEY);
     }
 }

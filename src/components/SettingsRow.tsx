@@ -25,8 +25,8 @@ export function Chevron() {
   return <IonIcon icon={chevronForward} style={{ color: 'var(--gu-grey)', fontSize: 18 }} />;
 }
 
-export default function SettingsRow({ icon, tint, iconColor, title, value, hint, trailing, onClick, ariaLabel, children }: {
-  icon: string; tint?: string; iconColor?: string;
+export default function SettingsRow({ icon, art, tint, iconColor, title, value, hint, trailing, onClick, ariaLabel, children }: {
+  icon: string; art?: ReactNode; tint?: string; iconColor?: string;
   title: string; value?: ReactNode; hint?: string; trailing?: ReactNode;
   onClick?: () => void; ariaLabel?: string; children?: ReactNode;
 }) {
@@ -36,7 +36,7 @@ export default function SettingsRow({ icon, tint, iconColor, title, value, hint,
       role={onClick ? 'button' : undefined} aria-label={ariaLabel}
     >
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <IconBox icon={icon} tint={tint} color={iconColor} />
+        {art ?? <IconBox icon={icon} tint={tint} color={iconColor} />}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: 'var(--gu-serif)', fontWeight: 700, fontSize: 15.5, color: 'var(--gu-brown-deep)' }}>
             {title}
