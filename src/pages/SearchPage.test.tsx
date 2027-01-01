@@ -9,6 +9,8 @@ import { HOLD_MS } from '../search/indexHold';
 import { indexDoc, mergeShards } from '../search/invertedIndex';
 import SearchPage from './SearchPage';
 import { useSeasonTheme } from '../season/seasonTheme';
+import { readViewerParams, viewerUrl } from '../nav/viewerUrl';
+import { prefs } from '../test/fakePreferences';
 
 // In jsdom Ionic does not fire useIonViewDidLeave when another page is pushed (only late, on the way
 // back), so the test fires the page's lifecycle and the app's pause/resume itself. That Ionic and
@@ -47,6 +49,7 @@ beforeEach(() => {
   life.enter = () => {};
   life.leave = () => {};
   for (const k of Object.keys(app)) delete app[k];
+  prefs.clear();
   vi.mocked(loadIndex).mockReset().mockImplementation(async () => cached);
   vi.mocked(refreshIndex).mockReset().mockImplementation(async () => unchanged);
 });
@@ -176,6 +179,7 @@ describe('SearchPage: the Tet lanterns and table', () => {
     renderDuringTet();
     expect(await screen.findByText(/Đang đọc kho lần đầu/)).toBeInTheDocument();
     expect(decor()).toEqual([]);
+    expect(document.querySelector('.gu-law')).toBeNull();
   });
 
   it('is the ordinary page out of season', async () => {
@@ -183,5 +187,147 @@ describe('SearchPage: the Tet lanterns and table', () => {
     const status = await screen.findByText(/đã đọc 1 tài liệu/);
     expect(decor()).toEqual([]);
     expect(status.style.paddingInlineEnd).toBe('');
+  });
+});
+
+describe('SearchPage: the Tet law question', () => {
+  const GIFT_BACK = 'Lì xì rồi có đòi lại được không?';
+  const TREE = 'Cành mai nhà bên chìa sang, ai phải cắt?';
+  const ORDINARY = 'Gõ để tìm trong toàn bộ kho';
+  const lawIndex = mergeShards([indexDoc(DOC, {
+    units: [
+      {
+        label: 'Khoản 1 · Điều 458', page: 99,
+        text: 'Việc tặng cho có hiệu lực kể từ thời điểm bên được tặng cho nhận tài sản.',
+      },
+      { label: 'Khoản 2 · Điều 175', page: 43, text: 'Nhà có cây phải xén rễ, cắt, tỉa cành phần vượt quá.' },
+    ],
+  })]);
+  const withLaws: NonNullable<Load> = { ...cached, index: lawIndex };
+
+  function Theme() { useSeasonTheme(); return null; }
+  const card = () => document.querySelector<HTMLElement>('.gu-law');
+
+  beforeEach(() => {
+    vi.mocked(loadIndex).mockImplementation(async () => withLaws);
+  });
+
+  function renderOn(month: number, day: number) {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, month - 1, day, 10));
+    const history = createMemoryHistory({ initialEntries: ['/search'] });
+    render(
+      <IonApp>
+        <Theme />
+        <IonReactMemoryRouter history={history}>
+          <IonRouterOutlet>
+            <Route exact path="/search" component={SearchPage} />
+            <Route path="/viewer/:uri" render={() => null} />
+          </IonRouterOutlet>
+        </IonReactMemoryRouter>
+      </IonApp>,
+    );
+    return history;
+  }
+
+  async function expectOrdinary() {
+    expect(await screen.findByText(ORDINARY)).toBeInTheDocument();
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(screen.getByText(ORDINARY)).toBeInTheDocument();
+    expect(card()).toBeNull();
+  }
+
+  it('shows the question of the day in place of the ordinary block', async () => {
+    renderOn(2, 6);
+    expect(await screen.findByText(GIFT_BACK)).toBeInTheDocument();
+    expect(screen.queryByText(ORDINARY)).toBeNull();
+  });
+
+  it('opens the page of the passage on a tap', async () => {
+    const history = renderOn(2, 6);
+    await screen.findByText(GIFT_BACK);
+    fireEvent.click(card()!);
+    expect(history.location.pathname).toBe(viewerUrl(DOC.pdfUri, { page: 99 }).split('?')[0]);
+    expect(readViewerParams(history.location.search).page).toBe(99);
+  });
+
+  it('hides at the first letter and comes back when the field is cleared', async () => {
+    renderOn(2, 6);
+    await screen.findByText(GIFT_BACK);
+    const field = screen.getByLabelText('Tìm trong tài liệu');
+    fireEvent.change(field, { target: { value: 'l' } });
+    expect(card()).toBeNull();
+    fireEvent.change(field, { target: { value: '' } });
+    expect(screen.getByText(GIFT_BACK)).toBeInTheDocument();
+  });
+
+  it('is not drawn with the holiday switch off', async () => {
+    prefs.set('holiday_decor', 'off');
+    renderOn(2, 6);
+    await expectOrdinary();
+  });
+
+  it('is not drawn out of season', async () => {
+    renderOn(3, 1);
+    await expectOrdinary();
+  });
+
+  it('gives way to the ordinary block when the kho holds none of the laws', async () => {
+    vi.mocked(loadIndex).mockImplementation(async () => cached);
+    renderOn(2, 6);
+    await expectOrdinary();
+  });
+
+  it('gives way to the ordinary block when the first build fails', async () => {
+    vi.mocked(loadIndex).mockImplementation(async () => null);
+    vi.mocked(refreshIndex).mockImplementation(async () => { throw new Error('unreadable'); });
+    renderOn(2, 6);
+    await expectOrdinary();
+  });
+
+  it('stays while the index is released and reloaded', async () => {
+    renderOn(2, 6);
+    await screen.findByText(GIFT_BACK);
+    let ordinaryDrawn = false;
+    const watch = new MutationObserver(() => { ordinaryDrawn ||= !!screen.queryByText(ORDINARY); });
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true });
+    const resolve = holdNextLoad();
+    act(() => app.pause());
+    expect(screen.getByText(GIFT_BACK)).toBeInTheDocument();
+    act(() => app.resume());
+    await waitFor(() => expect(loadIndex).toHaveBeenCalledTimes(2));
+    expect(screen.getByText(GIFT_BACK)).toBeInTheDocument();
+    await resolve(withLaws);
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    watch.disconnect();
+    expect(screen.getByText(GIFT_BACK)).toBeInTheDocument();
+    expect(ordinaryDrawn).toBe(false);
+  });
+
+  it('draws neither block before the lookup has finished', async () => {
+    const frames: { ready: boolean; ordinary: boolean; law: boolean }[] = [];
+    const watch = new MutationObserver(() => frames.push({
+      ready: !!screen.queryByText(/đã đọc 1 tài liệu/),
+      ordinary: !!screen.queryByText(ORDINARY),
+      law: !!card(),
+    }));
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true });
+    renderOn(2, 6);
+    await screen.findByText(GIFT_BACK);
+    watch.disconnect();
+    expect(frames.filter((f) => f.ordinary)).toEqual([]);
+    expect(frames).toContainEqual({ ready: true, ordinary: false, law: false });
+  });
+
+  it.each([
+    ['the app resumes', () => app.resume()],
+    ['Search is entered again', () => life.enter()],
+  ])('changes with the day when %s', async (_, comeBack) => {
+    renderOn(2, 5);
+    expect(await screen.findByText(TREE)).toBeInTheDocument();
+    vi.setSystemTime(new Date(2027, 1, 6, 0, 5));
+    act(() => comeBack());
+    expect(await screen.findByText(GIFT_BACK)).toBeInTheDocument();
+    expect(screen.queryByText(TREE)).toBeNull();
   });
 });
