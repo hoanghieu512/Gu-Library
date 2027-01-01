@@ -159,7 +159,7 @@ export function lawOfDay(found: readonly FoundLaw[], year: number, month: number
 .gu-law { display: block; width: 100%; margin: 24px 0 0; padding: 0 2px; border: 0; background: none; text-align: left; font-family: inherit; cursor: pointer; }
 .gu-law > span { display: block; }
 .gu-law > .gu-law-room { float: right; width: 118px; height: 74px; }
-.gu-law-question { font-family: var(--gu-serif); font-weight: 700; font-size: 30px; line-height: 41px; color: var(--gu-brown-deep); text-wrap: balance; }
+.gu-law-question { font-family: var(--gu-serif); font-weight: 700; font-size: 30px; line-height: 41px; color: var(--gu-brown-deep); }
 .gu-law-answer { margin-top: 14px; font-family: var(--gu-serif); font-size: 16px; line-height: 27px; color: var(--gu-brown-deep); }
 .gu-law-source { padding: 12px 0; font-size: 14px; font-weight: 600; color: var(--gu-brown); }
 @media (max-height: 599px) {

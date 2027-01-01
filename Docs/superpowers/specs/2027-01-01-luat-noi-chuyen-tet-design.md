@@ -31,7 +31,7 @@ Khối này thay cho cụm "Gõ để tìm trong toàn bộ kho" (kính lúp, ti
 
 Từ trên xuống, canh trái:
 
-1. **Câu hỏi:** Merriweather đậm, `--gu-brown-deep`, 30/41 px, `text-wrap: balance`. Hai dòng đầu chừa chỗ cho đèn lồng ở bên phải.
+1. **Câu hỏi:** Merriweather đậm, `--gu-brown-deep`, 30/41 px, viết đầy dòng rồi mới xuống (huynh chọn ngày 1/1/2027, thay cho `text-wrap: balance`). Hai dòng đầu chừa chỗ cho đèn lồng ở bên phải.
 2. **Câu luật:** Merriweather thường 16/27 px. Chữ dẫn (nếu có) để thường; câu trích tô đúng màu đánh dấu của kết quả tìm (`SnippetText`). Hai đoạn trích cách nhau thì nối bằng " … ".
 3. **Dòng chạm:** Montserrat 600, 14 px, `--gu-brown`: "Khoản 2 · Điều 175 · Bộ luật Dân sự 2015 ›". Dùng tên luật viết sẵn trong danh sách, không dùng tên file.
 
