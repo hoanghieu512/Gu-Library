@@ -94,7 +94,7 @@ Cột trang chỉ để kiểm trên máy; app lấy trang từ chỉ mục.
 | # | id | Câu hỏi | Nhãn (`at`) | Luật | Chữ dẫn | Câu trích | Trang | Ghim |
 |---|---|---|---|---|---|---|---|---|
 | 1 | `tree` | Cành mai nhà bên chìa sang, ai phải cắt? | Khoản 2 · Điều 175 | Bộ luật Dân sự 2015 | Nhà có cây | phải xén rễ, cắt, tỉa cành phần vượt quá | 43 |  |
-| 2 | `gift-back` | Lì xì rồi có đòi lại được không? | Khoản 1 · Điều 458 | Bộ luật Dân sự 2015 | Việc tặng cho | có hiệu lực kể từ thời điểm bên được tặng cho nhận tài sản | 99 | 6/2 |
+| 2 | `gift-back` | Lì xì rồi có đòi lại được không? | Khoản 1 · Điều 458 | Bộ luật Dân sự 2015 | Tặng cho động sản | có hiệu lực kể từ thời điểm bên được tặng cho nhận tài sản | 99 | 6/2 |
 | 3 | `hen` | Gà cúng nhà ai chạy lạc sang nhà mình? | Khoản 1 · Điều 232 | Bộ luật Dân sự 2015 |  | phải thông báo công khai để chủ sở hữu gia cầm biết mà nhận lại | 55 |  |
 | 4 | `deadline` | Hạn chót rơi đúng mùng 1 thì sao? | Khoản 5 · Điều 148 | Bộ luật Dân sự 2015 |  | kết thúc tại thời điểm kết thúc ngày làm việc tiếp theo ngày nghỉ đó | 38 |  |
 | 5 | `hui` | Chơi hụi cuối năm, lúc nào thì phạm luật? | Khoản 4 · Điều 471 | Bộ luật Dân sự 2015 |  | Nghiêm cấm việc tổ chức họ dưới hình thức cho vay nặng lãi | 102 |  |
@@ -139,7 +139,7 @@ Sau review, đối chiếu nguyên văn từng khoản (câu hỏi giữ nguyên
 - `bonus`: đổi sang khoản 2, vì khoản 1 chỉ định nghĩa thưởng.
 - `maid`, `interest`, `keep`: chữ dẫn nêu ngoại lệ có trong khoản.
 - `fish`, `leave`: chữ dẫn nêu điều kiện áp dụng.
-- `tree`, `gift-back`, `company`: chữ dẫn thêm chủ ngữ.
+- `tree`, `gift-back`, `company`: chữ dẫn thêm chủ ngữ. `gift-back` ghi rõ "động sản", vì khoản này không áp dụng cho nhà đất.
 
 ## 8. Tính đúng của luật
 

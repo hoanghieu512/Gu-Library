@@ -11,6 +11,7 @@ import SearchPage from './SearchPage';
 import { useSeasonTheme } from '../season/seasonTheme';
 import { readViewerParams, viewerUrl } from '../nav/viewerUrl';
 import { prefs } from '../test/fakePreferences';
+import { setHolidayEnabled } from '../season/holidayPref';
 
 // In jsdom Ionic does not fire useIonViewDidLeave when another page is pushed (only late, on the way
 // back), so the test fires the page's lifecycle and the app's pause/resume itself. That Ionic and
@@ -23,7 +24,11 @@ vi.mock('@ionic/react', async (orig) => ({
   useIonViewDidLeave: (cb: () => void) => { life.leave = cb; },
 }));
 vi.mock('@capacitor/app', () => ({
-  App: { addListener: async (ev: string, cb: () => void) => { app[ev] = cb; return { remove() {} }; } },
+  App: { addListener: async (ev: string, cb: () => void) => {
+    const earlier = app[ev];
+    app[ev] = () => { earlier?.(); cb(); };
+    return { remove() {} };
+  } },
 }));
 vi.mock('@capacitor/preferences', () => import('../test/fakePreferences'));
 vi.mock('../plugins/safNative', () => ({ SafNative: {} }));
@@ -329,5 +334,34 @@ describe('SearchPage: the Tet law question', () => {
     act(() => comeBack());
     expect(await screen.findByText(GIFT_BACK)).toBeInTheDocument();
     expect(screen.queryByText(TREE)).toBeNull();
+  });
+
+  it('gives way when a background refresh no longer finds the law', async () => {
+    let finish!: (r: Refresh) => void;
+    vi.mocked(refreshIndex).mockImplementation(() => new Promise((r) => { finish = r; }));
+    renderOn(2, 6);
+    await screen.findByText(GIFT_BACK);
+    await act(async () => { finish({ ...unchanged, changed: true, index, stamps: new Map() } as Refresh); });
+    await expectOrdinary();
+  });
+
+  it('follows the holiday switch while the index is held', async () => {
+    prefs.set('holiday_decor', 'off');
+    renderOn(2, 6);
+    await expectOrdinary();
+    await act(async () => { await setHolidayEnabled(true); });
+    expect(await screen.findByText(GIFT_BACK)).toBeInTheDocument();
+    await act(async () => { await setHolidayEnabled(false); });
+    await expectOrdinary();
+    expect(loadIndex).toHaveBeenCalledTimes(1);
+  });
+
+  it('is gone when the app wakes up after the last day of the season', async () => {
+    renderOn(2, 20);
+    await waitFor(() => expect(card()).not.toBeNull());
+    act(() => app.pause());
+    vi.setSystemTime(new Date(2027, 1, 21, 8));
+    act(() => app.resume());
+    await expectOrdinary();
   });
 });

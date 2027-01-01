@@ -27,7 +27,7 @@ export const TET_LAWS: readonly TetLaw[] = [
     question: 'Lì xì rồi có đòi lại được không?',
     at: 'Khoản 1 · Điều 458',
     law: 'Bộ luật Dân sự 2015',
-    lead: 'Việc tặng cho',
+    lead: 'Tặng cho động sản',
     quote: ['có hiệu lực kể từ thời điểm bên được tặng cho nhận tài sản'],
     pinned: '2027-02-06',
   },
