@@ -17,6 +17,9 @@ import { viewerUrl } from '../nav/viewerUrl';
 import DocResultList from '../components/DocResultList';
 import SeasonDecor from '../season/SeasonDecor';
 import { useActiveSeason } from '../season/seasonTheme';
+import TetLawCard from '../season/TetLawCard';
+import { findTetLaws, lawOfDay } from '../season/tetLaws';
+import type { FoundLaw } from '../season/tetLaws';
 
 // Màn Tìm: tra toàn văn trong kho (Phase 2, spec §7).
 //
@@ -38,6 +41,11 @@ const STATUS_LINE_H = 16;
 const DEBOUNCE_MS = 130;   // batches keystrokes, not waiting on the search — UBS1 v1.41.0: whole words ≤ 37 ms, half-typed "th" 132–144 ms
 const NO_RESULT: DocSearchResult = { total: 0, docs: [] };
 
+function localDay() {
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+}
+
 export default function SearchPage() {
   const history = useHistory();
   const [q, setQ] = useState('');
@@ -48,13 +56,17 @@ export default function SearchPage() {
   const [names, setNames] = useDisplayNames();
   const { ix, phase, progress, refreshing, acquire, release } = useSearchIndex(setNames);
   const [hold] = useState(() => createIndexHold({ acquire, release }));
+  const [today, setToday] = useState(localDay);
 
   useEffect(() => {
     hold.enter();                      // first entrance; later ones come through useIonViewWillEnter
     const offCleared = onIndexCleared(() => hold.invalidate());
     // The background is where Android kills the apps that hold the most: let go at once.
     const pause = App.addListener('pause', () => hold.pause());
-    const resume = App.addListener('resume', () => hold.resume());
+    const resume = App.addListener('resume', () => {
+      hold.resume();
+      setToday(localDay());
+    });
     return () => {
       hold.dispose();
       offCleared();
@@ -62,7 +74,10 @@ export default function SearchPage() {
       resume.then((h) => h.remove());
     };
   }, [hold]);
-  useIonViewWillEnter(() => hold.enter());
+  useIonViewWillEnter(() => {
+    hold.enter();
+    setToday(localDay());
+  });
   useIonViewDidLeave(() => hold.leave());
 
   useEffect(() => {
@@ -87,6 +102,15 @@ export default function SearchPage() {
   const imageOnly = ix?.imageOnly ?? 0;
   const season = useActiveSeason();
   const showTet = season === 'tet' && phase === 'ready' && !q.trim();
+
+  const [found, setFound] = useState<FoundLaw[] | null>(null);
+  useEffect(() => {
+    if (!ix || season !== 'tet') return;
+    const t = setTimeout(() => setFound(findTetLaws(ix)), 0);
+    return () => clearTimeout(t);
+  }, [ix, season]);
+  const law = season === 'tet' ? lawOfDay(found ?? [], today.year, today.month, today.day) : null;
+  const lookingUpLaw = season === 'tet' && ix !== null && found === null;
 
   return (
     <IonPage>
@@ -151,11 +175,13 @@ export default function SearchPage() {
                   </Empty>
                 )}
 
-                {!q.trim() && (
-                  <Empty title="Gõ để tìm trong toàn bộ kho">
-                    Tìm tới từng đoạn, chạm là mở đúng trang. Gõ có dấu hay không dấu đều được.
-                  </Empty>
-                )}
+                {!q.trim() && (law
+                  ? <TetLawCard found={law} onOpen={() => openPage(law.pdfUri, law.page)} />
+                  : !lookingUpLaw && (
+                    <Empty title="Gõ để tìm trong toàn bộ kho">
+                      Tìm tới từng đoạn, chạm là mở đúng trang. Gõ có dấu hay không dấu đều được.
+                    </Empty>
+                  ))}
 
                 {/* Keyed by the query: a new query starts again at the first page of cards. */}
                 <DocResultList key={q} docs={shown.docs} seq={seq} names={names} onOpenPage={openPage} onOpenAll={openAll} />

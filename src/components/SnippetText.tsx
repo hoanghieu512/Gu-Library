@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { makeSnippet } from '../search/snippet';
+import { MARK_STYLE } from './markStyle';
 
 // Highlighted excerpt around the first match of `seq` — shared by the Search screen cards and the
 // in-document search sheet so both always cut and mark text the same way.
@@ -9,7 +10,7 @@ export default function SnippetText({ text, seq }: { text: string; seq: string[]
   let at = 0;
   sn.marks.forEach((m, i) => {
     if (m.start > at) pieces.push(sn.text.slice(at, m.start));
-    pieces.push(<mark key={i} style={{ background: 'rgba(231,197,110,.55)', color: 'inherit', padding: 0 }}>
+    pieces.push(<mark key={i} style={MARK_STYLE}>
       {sn.text.slice(m.start, m.end)}
     </mark>);
     at = m.end;

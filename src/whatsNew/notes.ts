@@ -5,6 +5,13 @@ import type { ReleaseNote } from './types';
 // fails when package.json's version has none. Technical history stays in CHANGELOG.md.
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '1.49.0',
+    date: '01/01/2027',
+    items: [
+      { kind: 'new', text: 'Pé ghé Tìm mỗi ngày nha: lúc chưa gõ gì, thư viện đố Pé một câu chuyện Tết, kèm câu luật trả lời. Chạm vào là mở đúng trang luật. Có tới hết 20/2 thôi đó.' },
+    ],
+  },
+  {
     version: '1.48.0',
     date: '01/01/2027',
     items: [

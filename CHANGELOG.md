@@ -2,6 +2,14 @@
 
 Theo [Semantic Versioning](https://semver.org/). Mỗi milestone Phase 1 = một minor; polish/sửa lỗi = patch.
 
+## [1.49.0] (2027-01-01): Câu hỏi luật ngày Tết ở màn Tìm
+### Added
+- **Mỗi ngày một câu hỏi Tết, từ 31/12/2026 tới hết 20/2/2027:** lúc ô tìm trống, màn Tìm hiện một câu hỏi đời thường, câu luật trả lời được tô màu và tên điều luật; chạm vào là mở đúng trang. Có 32 câu, ba câu gắn với ngày riêng (30/1 ông Táo, 5/2 giao thừa, 6/2 mùng 1). Điều luật được tìm trong chỉ mục của kho theo nhãn và câu trích, nên chỉ hiện câu có luật trong kho; không câu nào có thì màn Tìm như cũ.
+- Khối câu hỏi theo công tắc "Trang trí dịp lễ", biến mất khi gõ chữ đầu tiên, thu nhỏ khi mở bàn phím, và đứng yên khi chỉ mục được nhả rồi nạp lại. TalkBack đọc được như một nút.
+### Notes
+- APK 13 061 849 B, hơn 1.48.0 khoảng 3 KB.
+- Kiểm (ngày 1/1/2027): APK cài đè UBS1 và Redmi Note 9S, bảng "Có gì mới" hiện mục 1.49.0 và chạm câu hỏi mở đúng trang trên cả hai. Mở màn Tìm trên UBS1 (bản build thử trước đó cùng ngày): 1.48.0 1,87 đến 1,96 s, bản thử 1,92 đến 1,97 s. Kho QA không có Bộ luật Lao động và Luật Thương mại nên 11 câu chưa thấy trên máy thật; các câu của ngày khác kiểm bằng test tự động. e2e 10/10 trên UBS1, 4 ph 51 s.
+
 ## [1.48.0] (2027-01-01): Theme Tết 2027
 ### Added
 - **Theme Tết, hiện từ 31/12/2026 tới hết 20/2/2027:** cành mai mọc từ sau nóc kệ và miếng "Tết" trên thẻ đọc dở ở Trang chủ; đèn lồng, chồng sách và khay trà ở màn Tìm (chỉ khi ô tìm trống); panda áo dài ôm sách và câu đối ở màn Thêm; bao lì xì ở Cài đặt. Trên kệ, món Tết chỉ đứng ở khoảng trống cuối tầng (cảnh lớn 165 px, dưa 70 px, pháo và dê 45 px), kệ kín thì không bày. Mọi mảnh ẩn với TalkBack và không nhận chạm; màn thấp hơn 600 px thì ẩn các mảnh lớn.
